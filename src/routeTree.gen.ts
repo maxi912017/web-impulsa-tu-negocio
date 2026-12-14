@@ -10,11 +10,19 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as MisAppsRouteImport } from './routes/mis-apps'
 import { Route as ApiSendEmailRouteImport } from './routes/api/send-email'
+import { Route as ApiMpCheckoutRouteImport } from './routes/api/mp/checkout'
+import { Route as ApiMpWebhookRouteImport } from './routes/api/mp/webhook'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MisAppsRoute = MisAppsRouteImport.update({
+  id: '/mis-apps',
+  path: '/mis-apps',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSendEmailRoute = ApiSendEmailRouteImport.update({
@@ -22,31 +30,69 @@ const ApiSendEmailRoute = ApiSendEmailRouteImport.update({
   path: '/api/send-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMpCheckoutRoute = ApiMpCheckoutRouteImport.update({
+  id: '/api/mp/checkout',
+  path: '/api/mp/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiMpWebhookRoute = ApiMpWebhookRouteImport.update({
+  id: '/api/mp/webhook',
+  path: '/api/mp/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/mis-apps': typeof MisAppsRoute
   '/api/send-email': typeof ApiSendEmailRoute
+  '/api/mp/checkout': typeof ApiMpCheckoutRoute
+  '/api/mp/webhook': typeof ApiMpWebhookRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/mis-apps': typeof MisAppsRoute
   '/api/send-email': typeof ApiSendEmailRoute
+  '/api/mp/checkout': typeof ApiMpCheckoutRoute
+  '/api/mp/webhook': typeof ApiMpWebhookRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/mis-apps': typeof MisAppsRoute
   '/api/send-email': typeof ApiSendEmailRoute
+  '/api/mp/checkout': typeof ApiMpCheckoutRoute
+  '/api/mp/webhook': typeof ApiMpWebhookRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/send-email'
+  fullPaths:
+    | '/'
+    | '/mis-apps'
+    | '/api/send-email'
+    | '/api/mp/checkout'
+    | '/api/mp/webhook'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/send-email'
-  id: '__root__' | '/' | '/api/send-email'
+  to:
+    | '/'
+    | '/mis-apps'
+    | '/api/send-email'
+    | '/api/mp/checkout'
+    | '/api/mp/webhook'
+  id:
+    | '__root__'
+    | '/'
+    | '/mis-apps'
+    | '/api/send-email'
+    | '/api/mp/checkout'
+    | '/api/mp/webhook'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  MisAppsRoute: typeof MisAppsRoute
   ApiSendEmailRoute: typeof ApiSendEmailRoute
+  ApiMpCheckoutRoute: typeof ApiMpCheckoutRoute
+  ApiMpWebhookRoute: typeof ApiMpWebhookRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -58,6 +104,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/mis-apps': {
+      id: '/mis-apps'
+      path: '/mis-apps'
+      fullPath: '/mis-apps'
+      preLoaderRoute: typeof MisAppsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/send-email': {
       id: '/api/send-email'
       path: '/api/send-email'
@@ -65,12 +118,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSendEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mp/checkout': {
+      id: '/api/mp/checkout'
+      path: '/api/mp/checkout'
+      fullPath: '/api/mp/checkout'
+      preLoaderRoute: typeof ApiMpCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/mp/webhook': {
+      id: '/api/mp/webhook'
+      path: '/api/mp/webhook'
+      fullPath: '/api/mp/webhook'
+      preLoaderRoute: typeof ApiMpWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  MisAppsRoute: MisAppsRoute,
   ApiSendEmailRoute: ApiSendEmailRoute,
+  ApiMpCheckoutRoute: ApiMpCheckoutRoute,
+  ApiMpWebhookRoute: ApiMpWebhookRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

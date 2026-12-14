@@ -1,0 +1,104 @@
+export type AppPlanType = "mensual" | "pago_unico";
+
+export interface AppPlan {
+  id: string;
+  label: string;
+  priceArs: number;
+  days: number;
+  planType: AppPlanType;
+  badge?: string;
+}
+
+export interface AppProduct {
+  slug: string;
+  name: string;
+  shortName: string;
+  tagline: string;
+  description: string;
+  appUrl: string;
+  trialDays: number;
+  status: "available" | "coming_soon";
+  features: string[];
+  plans: AppPlan[];
+}
+
+export const APPS_CATALOG: AppProduct[] = [
+  {
+    slug: "calculadora_obras",
+    name: "ObraPro · Gestión de Obras y Cómputo de Materiales",
+    shortName: "ObraPro",
+    tagline: "Cómputo métrico, presupuestos en PDF y control integral de obra",
+    description:
+      "Sistema en la nube para constructoras, técnicos y maestros mayores de obra. Calculá materiales de 75 tareas según Chandías, armá presupuestos comerciales con tu marca y controlá gastos, personal y archivos cifrados desde el celular.",
+    appUrl: "https://obras.impulsatunegocio.digital",
+    trialDays: 7,
+    status: "available",
+    features: [
+      "75 tareas constructivas en 18 rubros (cimientos, plateas, muros, techos y más)",
+      "Mini-calculadora dimensional por tramos con descuento automático de aberturas",
+      "Presupuesto opcional (Cap. 20.1 Chandías) y exportación a PDF con tu logo y matrícula",
+      "Control de caja por obra, pagos a empleados, compras en corralón y calendario",
+      "Planilla de locales para computar pisos, zócalos, revoques y pintura de una vez",
+      "Datos y documentos aislados y cifrados de extremo a extremo por empresa",
+    ],
+    plans: [
+      {
+        id: "mensual_30",
+        label: "Pase 30 días",
+        priceArs: 25000,
+        days: 30,
+        planType: "mensual",
+        badge: "Más elegido",
+      },
+      {
+        id: "trimestral_90",
+        label: "Pack 90 días",
+        priceArs: 65000,
+        days: 90,
+        planType: "mensual",
+        badge: "Ahorrás 13%",
+      },
+    ],
+  },
+  {
+    slug: "gestion_electrica",
+    name: "Instalaciones Eléctricas · Cálculos AEA + IA",
+    shortName: "ElectroPro",
+    tagline: "Cálculos eléctricos AEA, listados con IA y presupuestos PDF",
+    description:
+      "Próximamente disponible para suscripción directa desde tu portal: cálculos bajo guía AEA, interpretación de listados con IA, cálculo de movilidad en mapa y presupuestos con membrete propio.",
+    appUrl: "https://electricistas.impulsatunegocio.digital",
+    trialDays: 7,
+    status: "coming_soon",
+    features: [
+      "Dimensionamiento de conductores, caídas de tensión y protecciones AEA",
+      "Armado de listas de materiales pegando notas de WhatsApp con IA",
+      "Presupuestos profesionales en PDF con logo propio e índice IPC",
+      "Control de obras eléctricas, viáticos y cobros pendientes",
+    ],
+    plans: [],
+  },
+];
+
+export function findAppProduct(slug: string): AppProduct | undefined {
+  return APPS_CATALOG.find((a) => a.slug === slug);
+}
+
+export function findAppPlan(
+  slug: string,
+  planId: string,
+): { app: AppProduct; plan: AppPlan } | undefined {
+  const app = findAppProduct(slug);
+  if (!app || app.status !== "available") return undefined;
+  const plan = app.plans.find((p) => p.id === planId);
+  if (!plan) return undefined;
+  return { app, plan };
+}
+
+export function formatArs(amount: number): string {
+  return new Intl.NumberFormat("es-AR", {
+    style: "currency",
+    currency: "ARS",
+    maximumFractionDigits: 0,
+  }).format(amount);
+}

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, Code2, LayoutTemplate, Mail, Palette, Rocket, X, Zap } from "lucide-react";
 import { WhatsAppFloatingButton } from "./WhatsAppFloatingButton";
 import { Button } from "@/components/ui/button";
+import { AppsStoreSection } from "./AppsStoreSection";
 import { PortfolioSection } from "./PortfolioSection";
 import { TestimonialsSection } from "./TestimonialsSection";
 import { ContactForm, FAQ } from "./ContactSection";
@@ -183,6 +185,7 @@ function Header() {
         <HeaderBrand />
         <nav id="site-nav" className="neon-nav" aria-label="Navegación principal">
           <a href="#servicios">Servicios</a>
+          <a href="#apps">Apps</a>
           <a id="nav-item-portafolio" href="#portafolio" className="neon-nav-highlight">
             <span>Portfolio</span>
             <span className="neon-nav-badge">Casos</span>
@@ -193,6 +196,9 @@ function Header() {
           <a id="nav-item-preguntas" href="#preguntas">
             Preguntas
           </a>
+          <Link to="/mis-apps" className="neon-nav-highlight">
+            <span>Mis Apps</span>
+          </Link>
         </nav>
         <Button
           id="header-menu-btn"
@@ -218,6 +224,7 @@ function Header() {
       {open && (
         <nav id="site-mobile-nav" className="neon-mobile-nav" aria-label="Navegación móvil">
             <a href="#servicios" onClick={close}>Servicios</a>
+            <a href="#apps" onClick={close}>Apps SaaS</a>
           <a href="#portafolio" onClick={close} className="neon-mobile-highlight">
             Portfolio <span className="neon-nav-badge">Casos</span>
           </a>
@@ -227,6 +234,9 @@ function Header() {
           <a href="#preguntas" onClick={close}>
             Preguntas
           </a>
+          <Link to="/mis-apps" onClick={close} className="neon-mobile-highlight">
+            Mis Apps
+          </Link>
         </nav>
       )}
     </header>
@@ -471,6 +481,10 @@ function Landing() {
           </div>
         </div>
 
+        <section id="apps" aria-label="Tienda de aplicaciones SaaS">
+          <AppsStoreSection />
+        </section>
+
         <section id="portafolio" aria-label="Casos de éxito y portafolio">
           <PortfolioSection />
         </section>
@@ -518,6 +532,8 @@ function Landing() {
             <nav className="neon-footer-links" aria-label="Navegación del pie de página">
               <a href="#inicio">Inicio</a>
               <a href="#servicios">Servicios</a>
+              <a href="#apps">Apps</a>
+              <Link to="/mis-apps">Mis Apps</Link>
               <a href="#portafolio">Portfolio</a>
               <a href="#testimonios">Reseñas</a>
               <a href="#preguntas">Preguntas</a>
