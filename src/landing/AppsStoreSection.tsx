@@ -98,7 +98,14 @@ export function AppsStoreSection() {
                             {planSecundario.badge}
                           </div>
                           <div className="text-xs text-white/80">
-                            {planSecundario.label}: <b>{formatArs(planSecundario.priceArs)}</b>
+                            {planSecundario.label}:{" "}
+                            {planSecundario.regularPriceArs &&
+                              planSecundario.regularPriceArs > planSecundario.priceArs && (
+                                <span className="mr-1 text-white/45 line-through">
+                                  {formatArs(planSecundario.regularPriceArs)}
+                                </span>
+                              )}
+                            <b>{formatArs(planSecundario.priceArs)}</b>
                           </div>
                         </div>
                       )}

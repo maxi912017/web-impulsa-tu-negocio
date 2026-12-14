@@ -116,6 +116,7 @@ function MisAppsPage() {
     search.app && search.plan ? { [search.app]: search.plan } : {},
   );
   const [payingSlug, setPayingSlug] = useState<string | null>(null);
+  const [activatingTrialSlug, setActivatingTrialSlug] = useState<string | null>(null);
 
   const [modoAuth, setModoAuth] = useState<"login" | "signup">(
     search.mode === "signup" ? "signup" : "login",
@@ -273,6 +274,31 @@ function MisAppsPage() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Error al conectar con Mercado Pago.");
       setPayingSlug(null);
+    }
+  };
+
+  const handleActivateTrial = async (appSlug: string) => {
+    const sb = getPortalSupabase();
+    if (!sb || !session) return;
+    setActivatingTrialSlug(appSlug);
+    try {
+      const { data, error } = await sb.rpc("activate_app_trial", { p_app_slug: appSlug });
+      if (error) throw error;
+      const res = data as { ok?: boolean; trial_days?: number; reason?: string };
+      if (!res.ok) {
+        toast.error(
+          res.reason === "already_used"
+            ? "Ya utilizaste tu prueba gratuita para esta app."
+            : "No se pudo activar la prueba gratuita.",
+        );
+        return;
+      }
+      toast.success(`¡Prueba gratis activada por ${res.trial_days ?? 7} días!`);
+      await loadAccountData(session);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al activar la prueba.");
+    } finally {
+      setActivatingTrialSlug(null);
     }
   };
 
@@ -535,6 +561,19 @@ function MisAppsPage() {
                           Abrir {app.shortName} <ExternalLink size={15} />
                         </a>
                       )}
+                      {app.status === "available" && !lic && app.trialDays > 0 && (
+                        <button
+                          type="button"
+                          disabled={activatingTrialSlug === app.slug}
+                          onClick={() => void handleActivateTrial(app.slug)}
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/15 px-4 py-2.5 text-sm font-bold text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/25 disabled:opacity-50"
+                        >
+                          {activatingTrialSlug === app.slug && (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          )}
+                          Activar prueba gratis ({app.trialDays} días)
+                        </button>
+                      )}
                     </div>
 
                     {app.status === "available" && app.plans.length > 0 && (
@@ -553,9 +592,23 @@ function MisAppsPage() {
                                   : "border-white/10 bg-black/25 hover:border-white/25"
                               }`}
                             >
-                              <div className="text-xs font-semibold text-white">{p.label}</div>
-                              <div className="text-sm font-bold text-[#d7fe3b]">
-                                {formatArs(p.priceArs)}
+                              <div className="flex items-center justify-between gap-1 text-xs font-semibold text-white">
+                                <span>{p.label}</span>
+                                {p.badge && (
+                                  <span className="rounded bg-[#d7fe3b]/20 px-1.5 py-0.5 text-[10px] font-bold text-[#d7fe3b]">
+                                    {p.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex items-baseline gap-1.5">
+                                <span className="text-sm font-bold text-[#d7fe3b]">
+                                  {formatArs(p.priceArs)}
+                                </span>
+                                {p.regularPriceArs && p.regularPriceArs > p.priceArs && (
+                                  <span className="text-[11px] text-white/45 line-through">
+                                    {formatArs(p.regularPriceArs)}
+                                  </span>
+                                )}
                               </div>
                             </button>
                           ))}

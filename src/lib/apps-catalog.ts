@@ -9,6 +9,21 @@ export interface AppPlan {
   days: number;
   planType: AppPlanType;
   badge?: string;
+  discountPercent?: number;
+  regularPriceArs?: number;
+}
+
+export function calcDiscountedPrice(
+  basePriceArs: number,
+  baseDays: number,
+  targetDays: number,
+  discountPercent: number,
+): { regularPriceArs: number; finalPriceArs: number } {
+  const safeBaseDays = baseDays > 0 ? baseDays : 30;
+  const regularPriceArs = Math.round(basePriceArs * (targetDays / safeBaseDays));
+  const pct = Math.max(0, Math.min(95, discountPercent));
+  const finalPriceArs = Math.round(regularPriceArs * (1 - pct / 100));
+  return { regularPriceArs, finalPriceArs };
 }
 
 export interface AppProduct {
@@ -134,6 +149,12 @@ export function mapDbCatalogRow(row: DbAppCatalogRow): AppProduct {
           planType: p["planType"] === "pago_unico" ? "pago_unico" : "mensual",
           ...(typeof p["badge"] === "string" && p["badge"].trim()
             ? { badge: p["badge"].trim() }
+            : {}),
+          ...(Number.isFinite(Number(p["discountPercent"])) && Number(p["discountPercent"]) > 0
+            ? { discountPercent: Number(p["discountPercent"]) }
+            : {}),
+          ...(Number.isFinite(Number(p["regularPriceArs"])) && Number(p["regularPriceArs"]) > 0
+            ? { regularPriceArs: Number(p["regularPriceArs"]) }
             : {}),
         }))
         .filter((p) => p.id && p.label && Number.isFinite(p.priceArs) && p.priceArs > 0)

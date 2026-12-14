@@ -13,7 +13,13 @@ import {
   ShieldAlert,
   Trash2,
 } from "lucide-react";
-import { fetchAppsCatalog, formatArs, type AppPlan, type AppProduct } from "@/lib/apps-catalog";
+import {
+  calcDiscountedPrice,
+  fetchAppsCatalog,
+  formatArs,
+  type AppPlan,
+  type AppProduct,
+} from "@/lib/apps-catalog";
 import { getPortalSupabase, isPortalSupabaseConfigured } from "@/lib/supabase-client";
 import { SITE_URL } from "@/lib/seo-schema";
 
@@ -146,6 +152,60 @@ function AdminPage() {
       prev.map((a) => {
         if (a.slug !== slug) return a;
         const plans = a.plans.map((p, i) => (i === index ? { ...p, [field]: value } : p));
+        const base = plans[0];
+        if (!base || base.priceArs <= 0 || base.days <= 0) return { ...a, plans };
+
+        // Si cambió el plan base, recalcular automáticamente los planes con % de descuento.
+        if (index === 0 && (field === "priceArs" || field === "days")) {
+          const recalculated = plans.map((p, i) => {
+            if (i === 0 || !p.discountPercent || p.discountPercent <= 0) return p;
+            const { regularPriceArs, finalPriceArs } = calcDiscountedPrice(
+              base.priceArs,
+              base.days,
+              p.days,
+              p.discountPercent,
+            );
+            return {
+              ...p,
+              regularPriceArs,
+              priceArs: finalPriceArs,
+              badge: `Ahorrás ${p.discountPercent}%`,
+            };
+          });
+          return { ...a, plans: recalculated };
+        }
+
+        // Si cambió % de descuento o días en un plan secundario, recalcular su precio automáticamente.
+        if (index > 0 && (field === "discountPercent" || field === "days")) {
+          const target = plans[index];
+          if (target && target.discountPercent && target.discountPercent > 0) {
+            const { regularPriceArs, finalPriceArs } = calcDiscountedPrice(
+              base.priceArs,
+              base.days,
+              target.days,
+              target.discountPercent,
+            );
+            plans[index] = {
+              ...target,
+              regularPriceArs,
+              priceArs: finalPriceArs,
+              badge: `Ahorrás ${target.discountPercent}%`,
+            };
+          } else if (target && field === "discountPercent") {
+            const { regularPriceArs } = calcDiscountedPrice(
+              base.priceArs,
+              base.days,
+              target.days,
+              0,
+            );
+            plans[index] = {
+              ...target,
+              discountPercent: undefined,
+              regularPriceArs: undefined,
+              priceArs: regularPriceArs,
+            };
+          }
+        }
         return { ...a, plans };
       }),
     );
@@ -188,6 +248,12 @@ function AdminPage() {
           days: Math.round(Number(p.days)),
           planType: p.planType === "pago_unico" ? "pago_unico" : "mensual",
           ...(p.badge?.trim() ? { badge: p.badge.trim() } : {}),
+          ...(p.discountPercent && p.discountPercent > 0
+            ? { discountPercent: Math.round(p.discountPercent) }
+            : {}),
+          ...(p.regularPriceArs && p.regularPriceArs > p.priceArs
+            ? { regularPriceArs: Math.round(p.regularPriceArs) }
+            : {}),
         }))
         .filter((p) => p.id && p.label && p.priceArs > 0 && p.days > 0);
 
@@ -432,76 +498,116 @@ function AdminPage() {
                       {app.plans.map((p, idx) => (
                         <div
                           key={`${app.slug}-${idx}`}
-                          className="grid gap-2 rounded-xl border border-white/10 bg-black/30 p-3 sm:grid-cols-12 sm:items-end"
+                          className="space-y-1.5 rounded-xl border border-white/10 bg-black/30 p-3"
                         >
-                          <label className="space-y-1 text-[11px] sm:col-span-2">
-                            <span className="text-white/55">ID</span>
-                            <input
-                              className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 font-mono text-xs text-white"
-                              value={p.id}
-                              onChange={(e) => updatePlanField(app.slug, idx, "id", e.target.value)}
-                            />
-                          </label>
-                          <label className="space-y-1 text-[11px] sm:col-span-3">
-                            <span className="text-white/55">Nombre visible</span>
-                            <input
-                              className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-white"
-                              value={p.label}
-                              onChange={(e) =>
-                                updatePlanField(app.slug, idx, "label", e.target.value)
-                              }
-                            />
-                          </label>
-                          <label className="space-y-1 text-[11px] sm:col-span-2">
-                            <span className="text-white/55">Precio ARS</span>
-                            <input
-                              type="number"
-                              min={1}
-                              className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs font-bold text-[#d7fe3b]"
-                              value={p.priceArs}
-                              onChange={(e) =>
-                                updatePlanField(
-                                  app.slug,
-                                  idx,
-                                  "priceArs",
-                                  Number(e.target.value) || 0,
-                                )
-                              }
-                            />
-                          </label>
-                          <label className="space-y-1 text-[11px] sm:col-span-1">
-                            <span className="text-white/55">Días</span>
-                            <input
-                              type="number"
-                              min={1}
-                              className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-white"
-                              value={p.days}
-                              onChange={(e) =>
-                                updatePlanField(app.slug, idx, "days", Number(e.target.value) || 0)
-                              }
-                            />
-                          </label>
-                          <label className="space-y-1 text-[11px] sm:col-span-3">
-                            <span className="text-white/55">Etiqueta (opcional)</span>
-                            <input
-                              className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-white"
-                              placeholder="Ej. Ahorrás 13%"
-                              value={p.badge ?? ""}
-                              onChange={(e) =>
-                                updatePlanField(app.slug, idx, "badge", e.target.value)
-                              }
-                            />
-                          </label>
-                          <div className="flex justify-end sm:col-span-1">
-                            <button
-                              type="button"
-                              onClick={() => removePlan(app.slug, idx)}
-                              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-400/20 text-red-300 hover:bg-red-500/15"
-                              title="Eliminar plan"
-                            >
-                              <Trash2 size={14} />
-                            </button>
+                          <div className="grid gap-2 sm:grid-cols-12 sm:items-end">
+                            <label className="space-y-1 text-[11px] sm:col-span-2">
+                              <span className="text-white/55">ID</span>
+                              <input
+                                className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 font-mono text-xs text-white"
+                                value={p.id}
+                                onChange={(e) =>
+                                  updatePlanField(app.slug, idx, "id", e.target.value)
+                                }
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] sm:col-span-2">
+                              <span className="text-white/55">Nombre visible</span>
+                              <input
+                                className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-white"
+                                value={p.label}
+                                onChange={(e) =>
+                                  updatePlanField(app.slug, idx, "label", e.target.value)
+                                }
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] sm:col-span-2">
+                              <span className="text-white/55">
+                                {idx === 0 ? "Precio base ARS" : "Precio final ARS"}
+                              </span>
+                              <input
+                                type="number"
+                                min={1}
+                                className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs font-bold text-[#d7fe3b]"
+                                value={p.priceArs}
+                                onChange={(e) =>
+                                  updatePlanField(
+                                    app.slug,
+                                    idx,
+                                    "priceArs",
+                                    Number(e.target.value) || 0,
+                                  )
+                                }
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] sm:col-span-1">
+                              <span className="text-white/55">Días</span>
+                              <input
+                                type="number"
+                                min={1}
+                                className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-white"
+                                value={p.days}
+                                onChange={(e) =>
+                                  updatePlanField(
+                                    app.slug,
+                                    idx,
+                                    "days",
+                                    Number(e.target.value) || 0,
+                                  )
+                                }
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] sm:col-span-1">
+                              <span className="text-white/55">% Dto.</span>
+                              <input
+                                type="number"
+                                min={0}
+                                max={95}
+                                disabled={idx === 0}
+                                placeholder={idx === 0 ? "—" : "20"}
+                                className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-emerald-300 disabled:opacity-40"
+                                value={p.discountPercent ?? ""}
+                                onChange={(e) =>
+                                  updatePlanField(
+                                    app.slug,
+                                    idx,
+                                    "discountPercent",
+                                    e.target.value === "" ? undefined : Number(e.target.value),
+                                  )
+                                }
+                              />
+                            </label>
+                            <label className="space-y-1 text-[11px] sm:col-span-3">
+                              <span className="text-white/55">Etiqueta (opcional)</span>
+                              <input
+                                className="h-8 w-full rounded-md border border-white/15 bg-black/50 px-2 text-xs text-white"
+                                placeholder="Ej. Ahorrás 20%"
+                                value={p.badge ?? ""}
+                                onChange={(e) =>
+                                  updatePlanField(app.slug, idx, "badge", e.target.value)
+                                }
+                              />
+                            </label>
+                            <div className="flex justify-end sm:col-span-1">
+                              <button
+                                type="button"
+                                onClick={() => removePlan(app.slug, idx)}
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-red-400/20 text-red-300 hover:bg-red-500/15"
+                                title="Eliminar plan"
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
                           </div>
+                          {idx > 0 && p.regularPriceArs && p.regularPriceArs > p.priceArs && (
+                            <p className="text-[11px] text-white/60">
+                              Precio sin descuento:{" "}
+                              <span className="line-through">{formatArs(p.regularPriceArs)}</span> →
+                              Con <b>{p.discountPercent}% OFF</b>:{" "}
+                              <b className="text-[#d7fe3b]">{formatArs(p.priceArs)}</b> (ahorro:{" "}
+                              {formatArs(p.regularPriceArs - p.priceArs)})
+                            </p>
+                          )}
                         </div>
                       ))}
                     </div>
