@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 export type AppPlanType = "mensual" | "pago_unico";
 
 export interface AppPlan {
@@ -101,4 +103,64 @@ export function formatArs(amount: number): string {
     currency: "ARS",
     maximumFractionDigits: 0,
   }).format(amount);
+}
+
+export interface DbAppCatalogRow {
+  slug: string;
+  name: string;
+  short_name: string;
+  tagline: string;
+  description: string;
+  app_url: string;
+  trial_days: number;
+  status: string;
+  features: unknown;
+  plans: unknown;
+  sort_order?: number;
+}
+
+export function mapDbCatalogRow(row: DbAppCatalogRow): AppProduct {
+  const features = Array.isArray(row.features)
+    ? row.features.filter((f): f is string => typeof f === "string")
+    : [];
+  const plans: AppPlan[] = Array.isArray(row.plans)
+    ? row.plans
+        .filter((p): p is Record<string, unknown> => Boolean(p && typeof p === "object"))
+        .map((p) => ({
+          id: String(p["id"] ?? ""),
+          label: String(p["label"] ?? ""),
+          priceArs: Number(p["priceArs"] ?? 0),
+          days: Number(p["days"] ?? 30),
+          planType: p["planType"] === "pago_unico" ? "pago_unico" : "mensual",
+          ...(typeof p["badge"] === "string" && p["badge"].trim()
+            ? { badge: p["badge"].trim() }
+            : {}),
+        }))
+        .filter((p) => p.id && p.label && Number.isFinite(p.priceArs) && p.priceArs > 0)
+    : [];
+
+  return {
+    slug: row.slug,
+    name: row.name,
+    shortName: row.short_name,
+    tagline: row.tagline,
+    description: row.description,
+    appUrl: row.app_url,
+    trialDays: Math.max(0, Number(row.trial_days ?? 7)),
+    status: row.status === "available" ? "available" : "coming_soon",
+    features,
+    plans,
+  };
+}
+
+export async function fetchAppsCatalog(sb: SupabaseClient | null): Promise<AppProduct[]> {
+  if (!sb) return APPS_CATALOG;
+  const { data, error } = await sb
+    .from("apps_catalog")
+    .select(
+      "slug, name, short_name, tagline, description, app_url, trial_days, status, features, plans, sort_order",
+    )
+    .order("sort_order", { ascending: true });
+  if (error || !data || data.length === 0) return APPS_CATALOG;
+  return (data as DbAppCatalogRow[]).map(mapDbCatalogRow);
 }

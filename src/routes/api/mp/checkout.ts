@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { findAppPlan } from "../../../lib/apps-catalog";
+import { findAppPlan, mapDbCatalogRow, type DbAppCatalogRow } from "../../../lib/apps-catalog";
 import { getSupabaseAdmin } from "../../../lib/supabase-client";
 
 const checkoutSchema = z.object({
@@ -39,7 +39,47 @@ export const Route = createFileRoute("/api/mp/checkout")({
           );
         }
 
-        const resolved = findAppPlan(parsed.data.appSlug, parsed.data.planId);
+        let supabaseAdmin;
+        try {
+          supabaseAdmin = getSupabaseAdmin();
+        } catch (err) {
+          return Response.json(
+            {
+              ok: false,
+              error: err instanceof Error ? err.message : "Supabase admin no configurado.",
+            },
+            { status: 500 },
+          );
+        }
+
+        // Leer precio y plan en vivo desde Supabase (fallback a catálogo estático).
+        let resolved = findAppPlan(parsed.data.appSlug, parsed.data.planId);
+        const { data: dbApp } = await supabaseAdmin
+          .from("apps_catalog")
+          .select(
+            "slug, name, short_name, tagline, description, app_url, trial_days, status, features, plans, sort_order",
+          )
+          .eq("slug", parsed.data.appSlug)
+          .maybeSingle();
+
+        if (dbApp) {
+          const liveApp = mapDbCatalogRow(dbApp as DbAppCatalogRow);
+          if (liveApp.status !== "available") {
+            return Response.json(
+              { ok: false, error: "Esta aplicación aún no está disponible para compra." },
+              { status: 400 },
+            );
+          }
+          const livePlan = liveApp.plans.find((p) => p.id === parsed.data.planId);
+          if (!livePlan) {
+            return Response.json(
+              { ok: false, error: "El plan seleccionado no existe." },
+              { status: 400 },
+            );
+          }
+          resolved = { app: liveApp, plan: livePlan };
+        }
+
         if (!resolved) {
           return Response.json(
             { ok: false, error: "Plan o aplicación no disponible." },
@@ -53,19 +93,6 @@ export const Route = createFileRoute("/api/mp/checkout")({
             {
               ok: false,
               error: "Mercado Pago no está configurado en el servidor (MP_ACCESS_TOKEN).",
-            },
-            { status: 500 },
-          );
-        }
-
-        let supabaseAdmin;
-        try {
-          supabaseAdmin = getSupabaseAdmin();
-        } catch (err) {
-          return Response.json(
-            {
-              ok: false,
-              error: err instanceof Error ? err.message : "Supabase admin no configurado.",
             },
             { status: 500 },
           );

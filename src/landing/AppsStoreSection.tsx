@@ -1,11 +1,19 @@
+import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Check, CreditCard, ShieldCheck, Sparkles } from "lucide-react";
-import { APPS_CATALOG, formatArs } from "@/lib/apps-catalog";
+import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
+import { getPortalSupabase } from "@/lib/supabase-client";
 
 const WHATSAPP_PREGUNTA =
   "https://wa.me/5492664484918?text=Hola%20Maxi%2C%20quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20disponible%20la%20app%20de%20Instalaciones%20El%C3%A9ctricas.";
 
 export function AppsStoreSection() {
+  const [catalog, setCatalog] = useState<AppProduct[]>(APPS_CATALOG);
+
+  useEffect(() => {
+    void fetchAppsCatalog(getPortalSupabase()).then(setCatalog);
+  }, []);
+
   return (
     <div className="neon-container py-16 sm:py-20">
       <div className="mb-10 max-w-3xl space-y-3">
@@ -26,7 +34,7 @@ export function AppsStoreSection() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {APPS_CATALOG.map((app) => {
+        {catalog.map((app) => {
           const disponible = app.status === "available";
           const planPrincipal = app.plans[0];
           const planSecundario = app.plans[1];

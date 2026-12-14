@@ -11,9 +11,10 @@ import {
   Loader2,
   LogOut,
   RefreshCw,
+  Settings2,
   ShieldAlert,
 } from "lucide-react";
-import { APPS_CATALOG, formatArs } from "@/lib/apps-catalog";
+import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { getPortalSupabase, isPortalSupabaseConfigured } from "@/lib/supabase-client";
 import { SITE_URL } from "@/lib/seo-schema";
 
@@ -109,6 +110,8 @@ function MisAppsPage() {
   const [loadingData, setLoadingData] = useState(false);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [catalog, setCatalog] = useState<AppProduct[]>(APPS_CATALOG);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [selectedPlans, setSelectedPlans] = useState<Record<string, string>>(() =>
     search.app && search.plan ? { [search.app]: search.plan } : {},
   );
@@ -124,14 +127,17 @@ function MisAppsPage() {
 
   const loadAccountData = useCallback(async (activeSession: Session | null) => {
     const sb = getPortalSupabase();
-    if (!sb || !activeSession?.user) {
+    if (!sb) return;
+    void fetchAppsCatalog(sb).then(setCatalog);
+    if (!activeSession?.user) {
       setLicenses([]);
       setPayments([]);
+      setIsAdmin(false);
       return;
     }
     setLoadingData(true);
     try {
-      const [{ data: lics }, { data: pays }] = await Promise.all([
+      const [{ data: lics }, { data: pays }, { data: prof }] = await Promise.all([
         sb
           .from("user_licenses")
           .select("app_slug, status, plan_type, expires_at")
@@ -142,9 +148,11 @@ function MisAppsPage() {
           .eq("user_id", activeSession.user.id)
           .order("created_at", { ascending: false })
           .limit(10),
+        sb.from("profiles").select("rol").eq("id", activeSession.user.id).maybeSingle(),
       ]);
       setLicenses((lics as LicenseRow[] | null) ?? []);
       setPayments((pays as PaymentRow[] | null) ?? []);
+      setIsAdmin((prof as { rol?: string } | null)?.rol === "admin");
     } finally {
       setLoadingData(false);
     }
@@ -284,6 +292,14 @@ function MisAppsPage() {
           </div>
           {session && (
             <div className="flex flex-wrap items-center gap-2">
+              {isAdmin && (
+                <Link
+                  to="/admin"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#d7fe3b]/50 bg-[#d7fe3b]/15 px-3 py-1.5 text-xs font-semibold text-[#d7fe3b] hover:bg-[#d7fe3b]/25"
+                >
+                  <Settings2 size={13} /> Panel Admin
+                </Link>
+              )}
               <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80">
                 {session.user.email}
               </span>
@@ -462,7 +478,7 @@ function MisAppsPage() {
             )}
 
             <div className="grid gap-6 md:grid-cols-2">
-              {APPS_CATALOG.map((app) => {
+              {catalog.map((app) => {
                 const lic = licenses.find((l) => l.app_slug === app.slug);
                 const active = isLicenseValid(lic);
                 const daysLeft = lic ? calcDaysLeft(lic.expires_at) : null;
@@ -540,22 +556,25 @@ function MisAppsPage() {
                         </div>
 
                         {chosenPlan && (
-                          <button
-                            type="button"
-                            disabled={payingSlug === app.slug}
-                            onClick={() => void handleCheckout(app.slug, chosenPlan.id)}
-                            className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
-                          >
-                            {payingSlug === app.slug ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <CreditCard size={16} />
-                            )}
-                            {active
-                              ? `Sumar ${chosenPlan.days} días`
-                              : `Activar ${chosenPlan.days} días`}{" "}
-                            · {formatArs(chosenPlan.priceArs)}
-                          </button>
+                          <div className="space-y-1.5">
+                            <button
+                              type="button"
+                              disabled={payingSlug === app.slug}
+                              onClick={() => void handleCheckout(app.slug, chosenPlan.id)}
+                              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
+                            >
+                              {payingSlug === app.slug ? (
+                                <Loader2 className="h-4 w-4 animate-spin" />
+                              ) : (
+                                <CreditCard size={16} />
+                              )}
+                              Pagar con Mercado Pago · {formatArs(chosenPlan.priceArs)}
+                            </button>
+                            <p className="text-center text-[11px] text-white/50">
+                              {active ? "Suma" : "Activa"} <b>{chosenPlan.days} días</b> en tu
+                              cuenta vía Mercado Pago (Orders API).
+                            </p>
+                          </div>
                         )}
                       </div>
                     )}
