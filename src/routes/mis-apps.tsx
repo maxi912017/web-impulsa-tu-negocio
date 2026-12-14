@@ -5,7 +5,12 @@ import { toast } from "sonner";
 import {
   ArrowLeft,
   CalendarClock,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
   CreditCard,
   ExternalLink,
   Loader2,
@@ -88,6 +93,116 @@ function GoogleIcon() {
   );
 }
 
+interface PreviewSlide {
+  src: string;
+  label: string;
+}
+
+const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
+  calculadora_obras: [
+    { src: "/apps/obrapro-inicio.jpg", label: "Inicio y Agenda" },
+    { src: "/apps/obrapro-obras.png", label: "Obras activas" },
+    { src: "/apps/obrapro-caja.jpg", label: "Pagos y Caja" },
+  ],
+  esquemas_unifilares: [{ src: "/apps/unifilares-1.jpg", label: "Editor de esquemas AEA" }],
+};
+
+const APP_DETAILED_FEATURES: Record<string, string[]> = {
+  calculadora_obras: [
+    "75 tareas constructivas en 18 rubros (cimientos, platea H21, muros, revoques, techos, pisos, pintura y más según Chandías).",
+    "Mini-calculadora dimensional y planilla de locales: cargá Largo × Ancho × Alto, descontá aberturas y ajustá con flechas rápidas (±1 / ±5 / ±10).",
+    "Presupuestos opcionales (Cap. 20.1) y exportación a PDF con tu logo recortable/zoom y color propio (sin marca de agua en Premium).",
+    "Control integral de obras: avance por etapa, pagos a empleados y proveedores, subcontratos y saldo de caja.",
+    "Archivos, fotos, recibos, planos y respaldos privados cifrados en la nube (Premium).",
+    "Recordatorios con alertas para citas, visitas y vencimientos, más integración opcional con Google Calendar y Contactos.",
+    "App web para PC e instalable en celulares Android y iPhone (PWA).",
+  ],
+  esquemas_unifilares: [
+    "Editor visual rápido de esquemas unifilares eléctricos domiciliarios y comerciales.",
+    "Símbolos normalizados: acometida, medidor, térmicas, diferenciales, líneas seccionales y circuitos.",
+    "Exportación en SVG vectorial y PNG de alta resolución (300 DPI) listo para imprimir o presentar.",
+  ],
+};
+
+function AppPreviewGallery({ slides, appName }: { slides: PreviewSlide[]; appName: string }) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (slides.length <= 1 || paused) return;
+    const id = window.setInterval(() => {
+      setIndex((prev) => (prev + 1) % slides.length);
+    }, 4500);
+    return () => window.clearInterval(id);
+  }, [slides.length, paused]);
+
+  if (slides.length === 0) return null;
+  const activeSlide = slides[index] ?? slides[0];
+  if (!activeSlide) return null;
+
+  const goPrev = () => setIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  const goNext = () => setIndex((prev) => (prev + 1) % slides.length);
+
+  return (
+    <div
+      className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b0f0a]"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <img
+        key={activeSlide.src}
+        src={activeSlide.src}
+        alt={`${appName} — ${activeSlide.label}`}
+        loading="lazy"
+        className="app-preview-kenburns h-full w-full object-cover object-top transition-transform duration-700 ease-out"
+      />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 pt-8">
+        <div className="flex items-center justify-between gap-2">
+          <span className="rounded-md border border-white/15 bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur-sm">
+            {activeSlide.label}
+          </span>
+          {slides.length > 1 && (
+            <div className="pointer-events-auto flex items-center gap-1.5">
+              {slides.map((s, i) => (
+                <button
+                  key={s.src}
+                  type="button"
+                  aria-label={`Ver ${s.label}`}
+                  onClick={() => setIndex(i)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    i === index ? "w-5 bg-[#d7fe3b]" : "w-1.5 bg-white/45 hover:bg-white/80"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {slides.length > 1 && (
+        <>
+          <button
+            type="button"
+            aria-label="Imagen anterior"
+            onClick={goPrev}
+            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 p-1.5 text-white/90 opacity-85 backdrop-blur-sm transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100"
+          >
+            <ChevronLeft size={15} />
+          </button>
+          <button
+            type="button"
+            aria-label="Imagen siguiente"
+            onClick={goNext}
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 p-1.5 text-white/90 opacity-85 backdrop-blur-sm transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100"
+          >
+            <ChevronRight size={15} />
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
 function calcDaysLeft(expiresAt: string | null): number | null {
   if (!expiresAt) return null;
   const ms = Date.parse(expiresAt);
@@ -117,6 +232,7 @@ function MisAppsPage() {
   );
   const [payingSlug, setPayingSlug] = useState<string | null>(null);
   const [activatingTrialSlug, setActivatingTrialSlug] = useState<string | null>(null);
+  const [expandedFeatures, setExpandedFeatures] = useState<Record<string, boolean>>({});
   const [authModalOpen, setAuthModalOpen] = useState(search.mode === "signup");
   const [authReasonApp, setAuthReasonApp] = useState<string | null>(null);
 
@@ -477,17 +593,27 @@ function MisAppsPage() {
                 const defaultPlan = app.plans[0]?.id ?? "";
                 const chosenPlanId = selectedPlans[app.slug] ?? defaultPlan;
                 const chosenPlan = app.plans.find((p) => p.id === chosenPlanId) ?? app.plans[0];
+                const previewSlides = APP_PREVIEWS[app.slug] ?? [];
+                const detailedFeatures = APP_DETAILED_FEATURES[app.slug];
+                const featuresList =
+                  detailedFeatures && detailedFeatures.length > 0 ? detailedFeatures : app.features;
+                const isExpanded = Boolean(expandedFeatures[app.slug]);
+                const visibleFeatures = isExpanded ? featuresList : featuresList.slice(0, 4);
 
                 return (
                   <article
                     key={app.slug}
-                    className={`flex flex-col justify-between rounded-2xl border p-6 ${
+                    className={`flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
                       search.app === app.slug
                         ? "border-[#d7fe3b]/60 bg-[#131a11]"
                         : "border-white/10 bg-[#111710]"
                     }`}
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-3.5">
+                      {previewSlides.length > 0 && (
+                        <AppPreviewGallery slides={previewSlides} appName={app.shortName} />
+                      )}
+
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="font-mono text-xs text-white/50">{app.slug}</span>
                         {app.status === "coming_soon" ? (
@@ -513,7 +639,50 @@ function MisAppsPage() {
                       </div>
 
                       <h2 className="text-xl font-bold text-white">{app.name}</h2>
-                      <p className="text-sm text-white/70">{app.tagline}</p>
+                      <p className="text-sm text-white/75">{app.tagline}</p>
+
+                      {featuresList.length > 0 && (
+                        <div className="rounded-xl border border-white/10 bg-black/25 p-3.5">
+                          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-[#d7fe3b]">
+                            Funciones principales
+                          </p>
+                          <ul className="space-y-2">
+                            {visibleFeatures.map((feat) => (
+                              <li
+                                key={feat}
+                                className="flex items-start gap-2 text-xs leading-relaxed text-white/80"
+                              >
+                                <Check size={14} className="mt-0.5 shrink-0 text-[#d7fe3b]" />
+                                <span>{feat}</span>
+                              </li>
+                            ))}
+                          </ul>
+                          {featuresList.length > 4 && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setExpandedFeatures((prev) => ({
+                                  ...prev,
+                                  [app.slug]: !prev[app.slug],
+                                }))
+                              }
+                              className="mt-2.5 inline-flex items-center gap-1 text-xs font-semibold text-[#d7fe3b] hover:underline"
+                            >
+                              {isExpanded ? (
+                                <>
+                                  Ver menos <ChevronUp size={13} />
+                                </>
+                              ) : (
+                                <>
+                                  Ver todas las funciones ({featuresList.length}){" "}
+                                  <ChevronDown size={13} />
+                                </>
+                              )}
+                            </button>
+                          )}
+                        </div>
+                      )}
+
                       {app.status === "available" && (
                         <p className="text-[11px] text-white/55">
                           Premium incluye: PDFs sin marca de agua · logo propio de tu empresa ·
