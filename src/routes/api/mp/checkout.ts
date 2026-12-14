@@ -110,8 +110,9 @@ export const Route = createFileRoute("/api/mp/checkout")({
         const { app, plan } = resolved;
         const reqOrigin = new URL(request.url).origin;
         const siteUrl = (process.env["PUBLIC_SITE_URL"]?.trim() || reqOrigin).replace(/\/$/, "");
-        // Máximo 64 chars en Orders API: UUID compacto (32 hex) + app_slug + días + tipo ("m"|"u")
-        const externalReference = `${user.id.replace(/-/g, "")}|${app.slug}|${plan.days}|${plan.planType === "pago_unico" ? "u" : "m"}`;
+        // Máximo 64 chars en Orders API y solo [a-zA-Z0-9_-] (sin "|"):
+        // UUID compacto (32 hex) - app_slug - días - tipo ("m"|"u")
+        const externalReference = `${user.id.replace(/-/g, "")}-${app.slug}-${plan.days}-${plan.planType === "pago_unico" ? "u" : "m"}`;
         const amountStr = plan.priceArs.toFixed(2);
 
         const mpResponse = await fetch("https://api.mercadopago.com/v1/orders", {

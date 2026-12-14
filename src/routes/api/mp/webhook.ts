@@ -55,7 +55,8 @@ function parseExternalReference(ref: unknown): {
   planType: "mensual" | "pago_unico";
 } | null {
   if (typeof ref !== "string") return null;
-  const [rawUserId, appSlug, daysRaw, planRaw] = ref.split("|");
+  const parts = ref.includes("|") ? ref.split("|") : ref.split("-");
+  const [rawUserId, appSlug, daysRaw, planRaw] = parts;
   if (!rawUserId) return null;
   const userId = normalizeUuid(rawUserId);
   if (!userId) return null;
