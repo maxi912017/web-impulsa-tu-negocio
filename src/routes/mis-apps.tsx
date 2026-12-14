@@ -484,9 +484,7 @@ function MisAppsPage() {
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                  <span>
-                    ¡Pago recibido! En unos segundos el webhook acredita los días en tu cuenta.
-                  </span>
+                  <span>¡Pago recibido! En unos segundos se acreditan los días en tu cuenta.</span>
                 </div>
                 <button
                   type="button"
@@ -631,7 +629,7 @@ function MisAppsPage() {
                             </button>
                             <p className="text-center text-[11px] text-white/50">
                               {active ? "Suma" : "Activa"} <b>{chosenPlan.days} días</b> en tu
-                              cuenta vía Mercado Pago (Orders API).
+                              cuenta con Mercado Pago.
                             </p>
                           </div>
                         )}
