@@ -259,7 +259,13 @@ function MisAppsPage() {
         },
         body: JSON.stringify({ appSlug, planId }),
       });
-      const json = (await res.json()) as { ok?: boolean; initPoint?: string; error?: string };
+      const rawText = await res.text();
+      let json: { ok?: boolean; initPoint?: string; error?: string } = {};
+      try {
+        json = JSON.parse(rawText) as { ok?: boolean; initPoint?: string; error?: string };
+      } catch {
+        throw new Error(`El servidor respondió un error inesperado (HTTP ${res.status}).`);
+      }
       if (!res.ok || !json.ok || !json.initPoint) {
         throw new Error(json.error || "No se pudo iniciar el pago.");
       }

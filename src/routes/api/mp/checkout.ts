@@ -129,8 +129,7 @@ export const Route = createFileRoute("/api/mp/checkout")({
             ...(user.email ? { payer: { email: user.email } } : {}),
             items: [
               {
-                external_code: `${app.slug}_${plan.id}`,
-                title: `${app.name} — ${plan.label}`,
+                title: `${app.shortName} - ${plan.label}`,
                 quantity: 1,
                 unit_price: amountStr,
               },
@@ -156,11 +155,20 @@ export const Route = createFileRoute("/api/mp/checkout")({
 
         const checkoutUrl = mpData.checkout_url ?? mpData.init_point;
         if (!mpResponse.ok || !checkoutUrl) {
-          console.error("[MP Checkout Orders] Error creando orden:", mpResponse.status, mpData);
-          const apiErr = mpData.errors?.[0]?.message || mpData.message;
+          console.error(
+            "[MP Checkout Orders] Error creando orden:",
+            mpResponse.status,
+            JSON.stringify(mpData),
+          );
+          const firstErr = mpData.errors?.[0];
+          const detailStr =
+            firstErr?.details && firstErr.details.length > 0
+              ? ` (${firstErr.details.join("; ")})`
+              : "";
+          const apiErr = firstErr?.message ? `${firstErr.message}${detailStr}` : mpData.message;
           return Response.json(
             { ok: false, error: apiErr || "No se pudo iniciar el checkout en Mercado Pago." },
-            { status: 502 },
+            { status: 400 },
           );
         }
 
