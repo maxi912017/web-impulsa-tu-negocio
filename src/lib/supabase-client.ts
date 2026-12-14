@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { SSO_STORAGE_KEY, ssoCookieStorage } from "./sso-storage";
 
 const supabaseUrl = (import.meta.env["VITE_SUPABASE_URL"] as string | undefined)?.trim() ?? "";
 const supabasePublishableKey =
@@ -8,7 +9,7 @@ export const isPortalSupabaseConfigured = Boolean(supabaseUrl && supabasePublish
 
 let browserClient: SupabaseClient | null = null;
 
-/** Cliente Supabase singleton para navegador (portal /mis-apps). */
+/** Cliente Supabase singleton para navegador (portal /mis-apps con SSO entre subdominios). */
 export function getPortalSupabase(): SupabaseClient | null {
   if (!isPortalSupabaseConfigured || typeof window === "undefined") return null;
   if (!browserClient) {
@@ -17,6 +18,8 @@ export function getPortalSupabase(): SupabaseClient | null {
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+        storageKey: SSO_STORAGE_KEY,
+        storage: ssoCookieStorage,
       },
     });
   }
