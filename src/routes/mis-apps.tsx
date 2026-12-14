@@ -117,6 +117,8 @@ function MisAppsPage() {
   );
   const [payingSlug, setPayingSlug] = useState<string | null>(null);
   const [activatingTrialSlug, setActivatingTrialSlug] = useState<string | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(search.mode === "signup");
+  const [authReasonApp, setAuthReasonApp] = useState<string | null>(null);
 
   const [modoAuth, setModoAuth] = useState<"login" | "signup">(
     search.mode === "signup" ? "signup" : "login",
@@ -165,6 +167,7 @@ function MisAppsPage() {
       setLoadingAuth(false);
       return;
     }
+    void fetchAppsCatalog(sb).then(setCatalog);
     void sb.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoadingAuth(false);
@@ -173,6 +176,10 @@ function MisAppsPage() {
     const { data: listener } = sb.auth.onAuthStateChange((_ev, nextSession) => {
       setSession(nextSession);
       setLoadingAuth(false);
+      if (nextSession) {
+        setAuthModalOpen(false);
+        setAuthReasonApp(null);
+      }
       void loadAccountData(nextSession);
     });
     return () => listener.subscription.unsubscribe();
@@ -248,8 +255,18 @@ function MisAppsPage() {
     else toast.success("Te enviamos el enlace de recuperación a tu correo.");
   };
 
+  const openAuthFor = (appName: string | null, defaultMode: "login" | "signup" = "login") => {
+    setModoAuth(defaultMode);
+    setAuthReasonApp(appName);
+    setAuthModalOpen(true);
+  };
+
   const handleCheckout = async (appSlug: string, planId: string) => {
-    if (!session?.access_token) return;
+    if (!session?.access_token) {
+      const appObj = catalog.find((a) => a.slug === appSlug);
+      openAuthFor(appObj?.shortName ?? null, "login");
+      return;
+    }
     setPayingSlug(appSlug);
     try {
       const res = await fetch("/api/mp/checkout", {
@@ -278,7 +295,11 @@ function MisAppsPage() {
   };
 
   const handleActivateTrial = async (appSlug: string) => {
-    if (!session?.access_token) return;
+    if (!session?.access_token) {
+      const appObj = catalog.find((a) => a.slug === appSlug);
+      openAuthFor(appObj?.shortName ?? null, "signup");
+      return;
+    }
     setActivatingTrialSlug(appSlug);
     try {
       const response = await fetch("/api/trial/activate", {
@@ -339,7 +360,7 @@ function MisAppsPage() {
               Mis Apps y Suscripciones
             </h1>
           </div>
-          {session && (
+          {session ? (
             <div className="flex flex-wrap items-center gap-2">
               {isAdmin && (
                 <Link
@@ -367,6 +388,23 @@ function MisAppsPage() {
                 <LogOut size={13} /> Salir
               </button>
             </div>
+          ) : (
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => openAuthFor(null, "login")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white hover:bg-white/10"
+              >
+                Iniciar sesión
+              </button>
+              <button
+                type="button"
+                onClick={() => openAuthFor(null, "signup")}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#d7fe3b] px-3.5 py-2 text-xs font-bold text-[#0b0f0a] hover:opacity-90"
+              >
+                Crear cuenta
+              </button>
+            </div>
           )}
         </header>
 
@@ -384,119 +422,26 @@ function MisAppsPage() {
           </div>
         ) : loadingAuth ? (
           <div className="flex items-center justify-center py-20 text-sm text-white/70">
-            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#d7fe3b]" /> Verificando sesión…
-          </div>
-        ) : !session ? (
-          <div className="mx-auto max-w-md space-y-5 rounded-2xl border border-white/10 bg-[#111710] p-6 sm:p-8">
-            <div className="space-y-1 text-center">
-              <h2 className="text-xl font-bold text-white">Ingresá a tu cuenta</h2>
-              <p className="text-xs text-white/65">
-                Con la misma cuenta accedés a tus apps y renovás tu pase de 30 días con Mercado
-                Pago.
-              </p>
-            </div>
-
-            <button
-              type="button"
-              disabled={submittingAuth}
-              onClick={() => void handleGoogle()}
-              className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/5 text-sm font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-50"
-            >
-              {submittingAuth ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
-              Continuar con Google
-            </button>
-
-            <div className="relative flex items-center text-xs text-white/40">
-              <div className="h-px flex-1 bg-white/10" />
-              <span className="px-3">o con tu correo</span>
-              <div className="h-px flex-1 bg-white/10" />
-            </div>
-
-            <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1 text-xs">
-              <button
-                type="button"
-                onClick={() => setModoAuth("login")}
-                className={`rounded-lg py-2 font-semibold ${modoAuth === "login" ? "bg-[#d7fe3b] text-[#0b0f0a]" : "text-white/70"}`}
-              >
-                Iniciar sesión
-              </button>
-              <button
-                type="button"
-                onClick={() => setModoAuth("signup")}
-                className={`rounded-lg py-2 font-semibold ${modoAuth === "signup" ? "bg-[#d7fe3b] text-[#0b0f0a]" : "text-white/70"}`}
-              >
-                Crear cuenta
-              </button>
-            </div>
-
-            <form onSubmit={handleEmailAuth} className="space-y-3">
-              {modoAuth === "signup" && (
-                <div className="space-y-1">
-                  <label className="text-xs text-white/75" htmlFor="p-nombre">
-                    Nombre o empresa
-                  </label>
-                  <input
-                    id="p-nombre"
-                    className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#d7fe3b]"
-                    value={nombre}
-                    onChange={(e) => setNombre(e.target.value)}
-                    placeholder="Ej. Constructora Sur"
-                    required
-                  />
-                </div>
-              )}
-              <div className="space-y-1">
-                <label className="text-xs text-white/75" htmlFor="p-email">
-                  Correo electrónico
-                </label>
-                <input
-                  id="p-email"
-                  type="email"
-                  className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#d7fe3b]"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="tu@correo.com"
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs text-white/75" htmlFor="p-pass">
-                  Contraseña (mín. 6 caracteres)
-                </label>
-                <input
-                  id="p-pass"
-                  type="password"
-                  minLength={6}
-                  className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#d7fe3b]"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                />
-              </div>
-              <button
-                type="submit"
-                disabled={submittingAuth}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
-              >
-                {submittingAuth && <Loader2 className="h-4 w-4 animate-spin" />}
-                {modoAuth === "signup" ? "Crear cuenta (7 días gratis)" : "Ingresar"}
-              </button>
-            </form>
-
-            {modoAuth === "login" && (
-              <div className="text-center">
-                <button
-                  type="button"
-                  onClick={() => void handleResetPassword()}
-                  className="text-xs text-white/60 underline underline-offset-4 hover:text-white"
-                >
-                  ¿Olvidaste tu contraseña?
-                </button>
-              </div>
-            )}
+            <Loader2 className="mr-2 h-5 w-5 animate-spin text-[#d7fe3b]" /> Cargando apps…
           </div>
         ) : (
           <div className="space-y-8">
+            {!session && (
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d7fe3b]/25 bg-[#d7fe3b]/5 p-4 text-xs text-white/85">
+                <p>
+                  Explorá todas las apps disponibles sin registrarte. Cuando elijas probar o
+                  contratar una, vas a iniciar sesión{" "}
+                  <b className="text-[#d7fe3b]">con una sola cuenta para todo el ecosistema</b>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openAuthFor(null, "login")}
+                  className="shrink-0 rounded-lg border border-[#d7fe3b]/40 px-3 py-1.5 font-semibold text-[#d7fe3b] hover:bg-[#d7fe3b]/15"
+                >
+                  Ya tengo cuenta
+                </button>
+              </div>
+            )}
             {search.payment === "success" && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
                 <div className="flex items-center gap-2">
@@ -555,6 +500,10 @@ function MisAppsPage() {
                             {lic?.plan_type === "pago_unico" && lic.expires_at === null
                               ? "Acceso vitalicio"
                               : `${lic?.plan_type === "trial" ? "Prueba gratis" : "Suscripción"} · ${daysLeft} días`}
+                          </span>
+                        ) : !session ? (
+                          <span className="rounded-full bg-[#d7fe3b]/15 px-3 py-1 text-xs font-semibold text-[#d7fe3b]">
+                            {app.trialDays > 0 ? `${app.trialDays} días gratis` : "Disponible"}
                           </span>
                         ) : (
                           <span className="rounded-full bg-amber-500/15 px-3 py-1 text-xs font-semibold text-amber-300">
@@ -697,6 +646,136 @@ function MisAppsPage() {
           </div>
         )}
       </div>
+
+      {authModalOpen && !session && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="relative w-full max-w-md space-y-5 rounded-2xl border border-white/15 bg-[#111710] p-6 shadow-2xl sm:p-7">
+            <button
+              type="button"
+              onClick={() => {
+                setAuthModalOpen(false);
+                setAuthReasonApp(null);
+              }}
+              className="absolute right-4 top-4 rounded-md px-2 py-1 text-xs text-white/55 hover:bg-white/10 hover:text-white"
+            >
+              Cerrar
+            </button>
+            <div className="space-y-1.5 pr-12">
+              <h2 className="text-xl font-bold text-white">
+                {authReasonApp ? `Probá ${authReasonApp} con tu cuenta` : "Ingresá a tu cuenta"}
+              </h2>
+              <p className="text-xs leading-relaxed text-white/70">
+                <b className="text-[#d7fe3b]">Una sola cuenta para todo:</b> iniciando sesión podés
+                probar y usar todas las apps disponibles de Impulsa Tu Negocio sin volver a
+                registrarte.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              disabled={submittingAuth}
+              onClick={() => void handleGoogle()}
+              className="inline-flex h-11 w-full items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-white/5 text-sm font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-50"
+            >
+              {submittingAuth ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+              Continuar con Google
+            </button>
+
+            <div className="relative flex items-center text-xs text-white/40">
+              <div className="h-px flex-1 bg-white/10" />
+              <span className="px-3">o con tu correo</span>
+              <div className="h-px flex-1 bg-white/10" />
+            </div>
+
+            <div className="grid grid-cols-2 rounded-xl border border-white/10 bg-black/30 p-1 text-xs">
+              <button
+                type="button"
+                onClick={() => setModoAuth("login")}
+                className={`rounded-lg py-2 font-semibold ${modoAuth === "login" ? "bg-[#d7fe3b] text-[#0b0f0a]" : "text-white/70"}`}
+              >
+                Iniciar sesión
+              </button>
+              <button
+                type="button"
+                onClick={() => setModoAuth("signup")}
+                className={`rounded-lg py-2 font-semibold ${modoAuth === "signup" ? "bg-[#d7fe3b] text-[#0b0f0a]" : "text-white/70"}`}
+              >
+                Crear cuenta
+              </button>
+            </div>
+
+            <form onSubmit={handleEmailAuth} className="space-y-3">
+              {modoAuth === "signup" && (
+                <div className="space-y-1">
+                  <label className="text-xs text-white/75" htmlFor="p-nombre">
+                    Nombre o empresa
+                  </label>
+                  <input
+                    id="p-nombre"
+                    className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#d7fe3b]"
+                    value={nombre}
+                    onChange={(e) => setNombre(e.target.value)}
+                    placeholder="Ej. Constructora Sur"
+                    required
+                  />
+                </div>
+              )}
+              <div className="space-y-1">
+                <label className="text-xs text-white/75" htmlFor="p-email">
+                  Correo electrónico
+                </label>
+                <input
+                  id="p-email"
+                  type="email"
+                  className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#d7fe3b]"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="tu@correo.com"
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs text-white/75" htmlFor="p-pass">
+                  Contraseña (mín. 6 caracteres)
+                </label>
+                <input
+                  id="p-pass"
+                  type="password"
+                  minLength={6}
+                  className="h-10 w-full rounded-xl border border-white/15 bg-black/40 px-3 text-sm text-white outline-none focus:border-[#d7fe3b]"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submittingAuth}
+                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {submittingAuth && <Loader2 className="h-4 w-4 animate-spin" />}
+                {modoAuth === "signup" ? "Crear cuenta gratis" : "Ingresar"}
+              </button>
+            </form>
+
+            {modoAuth === "login" && (
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => void handleResetPassword()}
+                  className="text-xs text-white/60 underline underline-offset-4 hover:text-white"
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
