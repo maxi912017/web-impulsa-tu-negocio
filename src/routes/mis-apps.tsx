@@ -278,18 +278,35 @@ function MisAppsPage() {
   };
 
   const handleActivateTrial = async (appSlug: string) => {
-    const sb = getPortalSupabase();
-    if (!sb || !session) return;
+    if (!session?.access_token) return;
     setActivatingTrialSlug(appSlug);
     try {
-      const { data, error } = await sb.rpc("activate_app_trial", { p_app_slug: appSlug });
-      if (error) throw error;
-      const res = data as { ok?: boolean; trial_days?: number; reason?: string };
-      if (!res.ok) {
+      const response = await fetch("/api/trial/activate", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session.access_token}`,
+        },
+        body: JSON.stringify({ appSlug }),
+      });
+      const res = (await response.json()) as {
+        ok?: boolean;
+        trial_days?: number;
+        reason?: string;
+        error?: string;
+      };
+      if (!response.ok || !res.ok) {
+        const msgByReason: Record<string, string> = {
+          already_used: "Ya utilizaste tu prueba gratuita para esta app.",
+          email_already_claimed: "Este correo (o alias) ya utilizó la prueba gratuita de esta app.",
+          disposable_email: "No se permiten correos temporales para activar pruebas gratuitas.",
+          ip_limit_reached:
+            "Se alcanzó el límite de pruebas gratuitas desde esta conexión. Adquirí un plan para continuar.",
+        };
         toast.error(
-          res.reason === "already_used"
-            ? "Ya utilizaste tu prueba gratuita para esta app."
-            : "No se pudo activar la prueba gratuita.",
+          (res.reason && msgByReason[res.reason]) ||
+            res.error ||
+            "No se pudo activar la prueba gratuita.",
         );
         return;
       }
@@ -548,6 +565,12 @@ function MisAppsPage() {
 
                       <h2 className="text-xl font-bold text-white">{app.name}</h2>
                       <p className="text-sm text-white/70">{app.tagline}</p>
+                      {app.status === "available" && (
+                        <p className="text-[11px] text-white/55">
+                          Premium incluye: PDFs sin marca de agua · logo propio de tu empresa ·
+                          funciones nuevas gratis · uso en PC y móvil (PWA).
+                        </p>
+                      )}
 
                       {active && (
                         <a

@@ -18,19 +18,33 @@ export function AppsStoreSection() {
     <div className="neon-container py-16 sm:py-20">
       <div className="mb-10 max-w-3xl space-y-3">
         <span className="neon-mono-label neon-accent-label">
-          TIENDA DE APPS SAAS · ACCESO INMEDIATO
+          APPS WEB PARA PC E INSTALABLES EN MÓVILES (PWA)
         </span>
         <h2 className="neon-section-title">
-          Sistemas listos para usar <span>desde tu celular o PC.</span>
+          Sistemas listos para usar <span>desde tu PC, Android o iPhone.</span>
         </h2>
         <p className="neon-portfolio-intro">
-          Probá 7 días gratis sin tarjeta, elegí tu pase de 30 días con Mercado Pago y administrá
-          todas tus herramientas desde{" "}
+          Apps web rápidas que usás en el navegador o instalás como app nativa en tu celular. Probá
+          gratis cada app cuando elijas usarla y administrá tus suscripciones desde{" "}
           <Link to="/mis-apps" className="text-[#d7fe3b] underline underline-offset-4">
             Mis Apps
           </Link>
           .
         </p>
+        <div className="flex flex-wrap gap-2 pt-1 text-xs text-white/80">
+          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+            ✓ PDFs sin marca de agua
+          </span>
+          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+            ✓ Logo propio de tu empresa
+          </span>
+          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+            ✓ Funciones nuevas gratis
+          </span>
+          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+            ✓ Instalable en celular (PWA)
+          </span>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">

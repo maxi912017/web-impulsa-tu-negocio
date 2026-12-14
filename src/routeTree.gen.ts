@@ -17,6 +17,7 @@ import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiSendEmailRouteImport } from './routes/api/send-email'
 import { Route as ApiMpCheckoutRouteImport } from './routes/api/mp/checkout'
 import { Route as ApiMpWebhookRouteImport } from './routes/api/mp/webhook'
+import { Route as ApiTrialActivateRouteImport } from './routes/api/trial/activate'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const ApiMpWebhookRoute = ApiMpWebhookRouteImport.update({
   path: '/api/mp/webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiTrialActivateRoute = ApiTrialActivateRouteImport.update({
+  id: '/api/trial/activate',
+  path: '/api/trial/activate',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/api/send-email': typeof ApiSendEmailRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
+  '/api/trial/activate': typeof ApiTrialActivateRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/api/send-email': typeof ApiSendEmailRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
+  '/api/trial/activate': typeof ApiTrialActivateRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/api/send-email': typeof ApiSendEmailRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
+  '/api/trial/activate': typeof ApiTrialActivateRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/api/send-email'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
+    | '/api/trial/activate'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/api/send-email'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
+    | '/api/trial/activate'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/api/send-email'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
+    | '/api/trial/activate'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   ApiSendEmailRoute: typeof ApiSendEmailRoute
   ApiMpCheckoutRoute: typeof ApiMpCheckoutRoute
   ApiMpWebhookRoute: typeof ApiMpWebhookRoute
+  ApiTrialActivateRoute: typeof ApiTrialActivateRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMpWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/trial/activate': {
+      id: '/api/trial/activate'
+      path: '/api/trial/activate'
+      fullPath: '/api/trial/activate'
+      preLoaderRoute: typeof ApiTrialActivateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSendEmailRoute: ApiSendEmailRoute,
   ApiMpCheckoutRoute: ApiMpCheckoutRoute,
   ApiMpWebhookRoute: ApiMpWebhookRoute,
+  ApiTrialActivateRoute: ApiTrialActivateRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
