@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MisAppsRouteImport } from './routes/mis-apps'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
+import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiSendEmailRouteImport } from './routes/api/send-email'
 import { Route as ApiMpCheckoutRouteImport } from './routes/api/mp/checkout'
 import { Route as ApiMpWebhookRouteImport } from './routes/api/mp/webhook'
@@ -23,6 +25,16 @@ const IndexRoute = IndexRouteImport.update({
 const MisAppsRoute = MisAppsRouteImport.update({
   id: '/mis-apps',
   path: '/mis-apps',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSendEmailRoute = ApiSendEmailRouteImport.update({
@@ -44,6 +56,8 @@ const ApiMpWebhookRoute = ApiMpWebhookRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/mis-apps': typeof MisAppsRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
@@ -51,6 +65,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/mis-apps': typeof MisAppsRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
@@ -59,6 +75,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/mis-apps': typeof MisAppsRoute
+  '/privacidad': typeof PrivacidadRoute
+  '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
@@ -68,6 +86,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/mis-apps'
+    | '/privacidad'
+    | '/terminos'
     | '/api/send-email'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
@@ -75,6 +95,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/mis-apps'
+    | '/privacidad'
+    | '/terminos'
     | '/api/send-email'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
@@ -82,6 +104,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/mis-apps'
+    | '/privacidad'
+    | '/terminos'
     | '/api/send-email'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
@@ -90,6 +114,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MisAppsRoute: typeof MisAppsRoute
+  PrivacidadRoute: typeof PrivacidadRoute
+  TerminosRoute: typeof TerminosRoute
   ApiSendEmailRoute: typeof ApiSendEmailRoute
   ApiMpCheckoutRoute: typeof ApiMpCheckoutRoute
   ApiMpWebhookRoute: typeof ApiMpWebhookRoute
@@ -109,6 +135,20 @@ declare module '@tanstack/react-router' {
       path: '/mis-apps'
       fullPath: '/mis-apps'
       preLoaderRoute: typeof MisAppsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/send-email': {
@@ -138,6 +178,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MisAppsRoute: MisAppsRoute,
+  PrivacidadRoute: PrivacidadRoute,
+  TerminosRoute: TerminosRoute,
   ApiSendEmailRoute: ApiSendEmailRoute,
   ApiMpCheckoutRoute: ApiMpCheckoutRoute,
   ApiMpWebhookRoute: ApiMpWebhookRoute,

@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, Code2, LayoutTemplate, Mail, Palette, Rocket, X, Zap } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  Code2,
+  LayoutTemplate,
+  Mail,
+  Palette,
+  Rocket,
+  X,
+  Zap,
+} from "lucide-react";
 import { WhatsAppFloatingButton } from "./WhatsAppFloatingButton";
 import { Button } from "@/components/ui/button";
 import { AppsStoreSection } from "./AppsStoreSection";
@@ -94,7 +104,9 @@ function ServiceOffer({
             className="neon-service-cta-alt"
             href={emailHref(
               `Consulta: ${projectType}`,
-              price ? `Hola, me interesa ${projectType} (${price}). Mi negocio es:` : "Hola, quiero consultar por esto. Lo que necesito es:",
+              price
+                ? `Hola, me interesa ${projectType} (${price}). Mi negocio es:`
+                : "Hola, quiero consultar por esto. Lo que necesito es:",
             )}
             onClick={() => trackQuoteRequest(projectType, "email", "service_card")}
           >
@@ -223,8 +235,12 @@ function Header() {
       </div>
       {open && (
         <nav id="site-mobile-nav" className="neon-mobile-nav" aria-label="Navegación móvil">
-            <a href="#servicios" onClick={close}>Servicios</a>
-            <a href="#apps" onClick={close}>Apps SaaS</a>
+          <a href="#servicios" onClick={close}>
+            Servicios
+          </a>
+          <a href="#apps" onClick={close}>
+            Apps SaaS
+          </a>
           <a href="#portafolio" onClick={close} className="neon-mobile-highlight">
             Portfolio <span className="neon-nav-badge">Casos</span>
           </a>
@@ -301,7 +317,8 @@ function Landing() {
                 DISEÑO WEB · DESARROLLO · VISIBILIDAD
               </span>
               <h1 className="neon-display">
-                Tu negocio merece<br className="neon-hero-break" /> una <span>web que trabaje.</span>
+                Tu negocio merece
+                <br className="neon-hero-break" /> una <span>web que trabaje.</span>
               </h1>
               <p className="neon-hero-intro">
                 Una presencia digital profesional para que te entiendan rápido, confíen en vos y te
@@ -313,7 +330,11 @@ function Landing() {
                   <ArrowUpRight size={17} />
                 </a>
               </div>
-              <div className="neon-proof-stats" role="group" aria-label="Lo que puede hacer una web profesional">
+              <div
+                className="neon-proof-stats"
+                role="group"
+                aria-label="Lo que puede hacer una web profesional"
+              >
                 <div>
                   <strong>01</strong>
                   <span>mensaje claro</span>
@@ -335,19 +356,38 @@ function Landing() {
           <div className="neon-container">
             <div className="neon-services-heading">
               <span className="neon-mono-label neon-accent-label">QUÉ HACEMOS</span>
-              <h2>Elegí cómo querés que tu negocio <span>se vea online.</span></h2>
-              <p>Diseñamos y desarrollamos soluciones digitales según lo que necesitás hoy, preparadas para crecer mañana.</p>
+              <h2>
+                Elegí cómo querés que tu negocio <span>se vea online.</span>
+              </h2>
+              <p>
+                Diseñamos y desarrollamos soluciones digitales según lo que necesitás hoy,
+                preparadas para crecer mañana.
+              </p>
             </div>
             <div className="neon-services-grid">
               <article className="neon-service" itemScope itemType="https://schema.org/Service">
-                <span className="neon-service-icon" aria-hidden="true"><LayoutTemplate size={23} /></span>
+                <span className="neon-service-icon" aria-hidden="true">
+                  <LayoutTemplate size={23} />
+                </span>
                 <h3 itemProp="name">Landing pages</h3>
                 <strong>Una página, una sola acción: que te escriban.</strong>
-                <p itemProp="description">Ideal para una campaña, un servicio puntual o un lanzamiento. Todo apunta a que la persona consulte por WhatsApp o deje sus datos.</p>
+                <p itemProp="description">
+                  Ideal para una campaña, un servicio puntual o un lanzamiento. Todo apunta a que la
+                  persona consulte por WhatsApp o deje sus datos.
+                </p>
                 <ul>
-                  <li><Check size={17} />Mensaje claro desde el primer vistazo</li>
-                  <li><Check size={17} />Acceso directo a WhatsApp</li>
-                  <li><Check size={17} />Pensada para anuncios y redes</li>
+                  <li>
+                    <Check size={17} />
+                    Mensaje claro desde el primer vistazo
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Acceso directo a WhatsApp
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Pensada para anuncios y redes
+                  </li>
                 </ul>
                 <ServiceOffer
                   projectType="Landing page"
@@ -359,15 +399,33 @@ function Landing() {
                   ctaLabel="Quiero esto"
                 />
               </article>
-              <article className="neon-service neon-service-featured" itemScope itemType="https://schema.org/Service">
-                <span className="neon-service-icon" aria-hidden="true"><Rocket size={23} /></span>
+              <article
+                className="neon-service neon-service-featured"
+                itemScope
+                itemType="https://schema.org/Service"
+              >
+                <span className="neon-service-icon" aria-hidden="true">
+                  <Rocket size={23} />
+                </span>
                 <h3 itemProp="name">Sitios web completos</h3>
                 <strong>La casa digital de tu negocio.</strong>
-                <p itemProp="description">Varias secciones para contar quién sos, qué hacés y por qué elegirte. Una base para aparecer en Google y crecer con el tiempo.</p>
+                <p itemProp="description">
+                  Varias secciones para contar quién sos, qué hacés y por qué elegirte. Una base
+                  para aparecer en Google y crecer con el tiempo.
+                </p>
                 <ul>
-                  <li><Check size={17} />Estructura pensada para buscadores</li>
-                  <li><Check size={17} />Servicios, trabajos y contacto</li>
-                  <li><Check size={17} />Se amplía a medida que crecés</li>
+                  <li>
+                    <Check size={17} />
+                    Estructura pensada para buscadores
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Servicios, trabajos y contacto
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Se amplía a medida que crecés
+                  </li>
                 </ul>
                 <ServiceOffer
                   projectType="Sitio web completo"
@@ -383,14 +441,28 @@ function Landing() {
                 />
               </article>
               <article className="neon-service" itemScope itemType="https://schema.org/Service">
-                <span className="neon-service-icon" aria-hidden="true"><Code2 size={23} /></span>
+                <span className="neon-service-icon" aria-hidden="true">
+                  <Code2 size={23} />
+                </span>
                 <h3 itemProp="name">Web apps a medida</h3>
                 <strong>Automatizá lo que hoy te roba horas.</strong>
-                <p itemProp="description">Sistemas hechos para tu forma de trabajar: turnos, presupuestos, gestión de clientes o catálogos autogestionables.</p>
+                <p itemProp="description">
+                  Sistemas hechos para tu forma de trabajar: turnos, presupuestos, gestión de
+                  clientes o catálogos autogestionables.
+                </p>
                 <ul>
-                  <li><Check size={17} />Herramientas hechas para tu negocio</li>
-                  <li><Check size={17} />Menos tareas repetitivas</li>
-                  <li><Check size={17} />Experiencias fáciles de usar</li>
+                  <li>
+                    <Check size={17} />
+                    Herramientas hechas para tu negocio
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Menos tareas repetitivas
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Experiencias fáciles de usar
+                  </li>
                 </ul>
                 <ServiceOffer
                   projectType="Web app a medida"
@@ -400,14 +472,28 @@ function Landing() {
                 />
               </article>
               <article className="neon-service" itemScope itemType="https://schema.org/Service">
-                <span className="neon-service-icon" aria-hidden="true"><Palette size={23} /></span>
+                <span className="neon-service-icon" aria-hidden="true">
+                  <Palette size={23} />
+                </span>
                 <h3 itemProp="name">Identidad &amp; redes</h3>
                 <strong>Que tu marca se vea como tu trabajo.</strong>
-                <p itemProp="description">Diseño gráfico, piezas para redes y una presencia visual coherente para que te reconozcan y recuerden.</p>
+                <p itemProp="description">
+                  Diseño gráfico, piezas para redes y una presencia visual coherente para que te
+                  reconozcan y recuerden.
+                </p>
                 <ul>
-                  <li><Check size={17} />Identidad visual consistente</li>
-                  <li><Check size={17} />Contenido para redes</li>
-                  <li><Check size={17} />Diseño enfocado en tu público</li>
+                  <li>
+                    <Check size={17} />
+                    Identidad visual consistente
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Contenido para redes
+                  </li>
+                  <li>
+                    <Check size={17} />
+                    Diseño enfocado en tu público
+                  </li>
                 </ul>
                 <ServiceOffer
                   projectType="Identidad y redes"
@@ -420,10 +506,16 @@ function Landing() {
           </div>
         </section>
 
-        <section id="comparativa" className="neon-solutions-matrix-section" aria-label="Comparativa de soluciones de desarrollo web">
+        <section
+          id="comparativa"
+          className="neon-solutions-matrix-section"
+          aria-label="Comparativa de soluciones de desarrollo web"
+        >
           <div className="neon-container">
             <div className="neon-matrix-header">
-              <span className="neon-mono-label neon-accent-label">GUÍA RÁPIDA · QUÉ TE CONVIENE</span>
+              <span className="neon-mono-label neon-accent-label">
+                GUÍA RÁPIDA · QUÉ TE CONVIENE
+              </span>
               <h2 className="neon-section-title">
                 Comparativa de soluciones: <span>elegí según tu objetivo.</span>
               </h2>
@@ -431,7 +523,12 @@ function Landing() {
                 Para entender qué incluye cada uno, cuánto lleva y para qué sirve.
               </p>
             </div>
-            <div className="neon-matrix-table-wrapper" tabIndex={0} role="region" aria-label="Tabla comparativa de servicios">
+            <div
+              className="neon-matrix-table-wrapper"
+              tabIndex={0}
+              role="region"
+              aria-label="Tabla comparativa de servicios"
+            >
               <table className="neon-matrix-table">
                 <thead>
                   <tr>
@@ -444,21 +541,29 @@ function Landing() {
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Landing Page</strong></td>
+                    <td>
+                      <strong>Landing Page</strong>
+                    </td>
                     <td>Conversión directa y captación de leads en campañas o anuncios</td>
                     <td>Estructura persuasiva, carga ultrarrápida, botón directo a WhatsApp</td>
                     <td>3 a 5 días</td>
                     <td>WhatsApp / Formulario</td>
                   </tr>
                   <tr>
-                    <td><strong>Sitio Web Completo</strong></td>
+                    <td>
+                      <strong>Sitio Web Completo</strong>
+                    </td>
                     <td>Presencia corporativa oficial, catálogo de servicios y SEO en Google</td>
-                    <td>Múltiples secciones, optimización en buscadores, formulario de cotización</td>
+                    <td>
+                      Múltiples secciones, optimización en buscadores, formulario de cotización
+                    </td>
                     <td>1 a 2 semanas</td>
                     <td>Email & WhatsApp</td>
                   </tr>
                   <tr>
-                    <td><strong>Web App &amp; SaaS a Medida</strong></td>
+                    <td>
+                      <strong>Web App &amp; SaaS a Medida</strong>
+                    </td>
                     <td>Automatización de presupuestos, cobros, turnos y operativa diaria</td>
                     <td>Cálculos con IA, generación de PDFs con logo propio, panel de clientes</td>
                     <td>2 a 4 semanas</td>
@@ -503,9 +608,9 @@ function Landing() {
             </h2>
             <p className="neon-contact-unified-desc">
               ¿Querés una Web App, Landing Page o Sistema de Gestión a medida de tu negocio?
-              Diseñamos soluciones potentes que integran cálculo de costos, Inteligencia
-              Artificial, presupuestos en vivo y conexión directa para que automatices tu
-              operativa y vendas más.
+              Diseñamos soluciones potentes que integran cálculo de costos, Inteligencia Artificial,
+              presupuestos en vivo y conexión directa para que automatices tu operativa y vendas
+              más.
             </p>
           </div>
 
@@ -537,6 +642,8 @@ function Landing() {
               <a href="#portafolio">Portfolio</a>
               <a href="#testimonios">Reseñas</a>
               <a href="#preguntas">Preguntas</a>
+              <Link to="/privacidad">Privacidad</Link>
+              <Link to="/terminos">Términos</Link>
               <a href={INSTAGRAM_LINK} target="_blank" rel="noreferrer">
                 Instagram
               </a>
