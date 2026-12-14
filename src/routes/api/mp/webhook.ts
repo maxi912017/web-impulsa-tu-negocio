@@ -36,12 +36,16 @@ function verifyMpSignature({
   const v1 = parts["v1"];
   if (!ts || !v1) return false;
 
-  const manifest = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
-  const expectedHex = crypto.createHmac("sha256", secret).update(manifest).digest("hex");
-  const expectedBuf = Buffer.from(expectedHex, "utf8");
   const providedBuf = Buffer.from(v1, "utf8");
-  if (expectedBuf.length !== providedBuf.length) return false;
-  return crypto.timingSafeEqual(expectedBuf, providedBuf);
+  const candidates = dataId.toLowerCase() !== dataId ? [dataId.toLowerCase(), dataId] : [dataId];
+
+  return candidates.some((idValue) => {
+    const manifest = `id:${idValue};request-id:${xRequestId};ts:${ts};`;
+    const expectedHex = crypto.createHmac("sha256", secret).update(manifest).digest("hex");
+    const expectedBuf = Buffer.from(expectedHex, "utf8");
+    if (expectedBuf.length !== providedBuf.length) return false;
+    return crypto.timingSafeEqual(expectedBuf, providedBuf);
+  });
 }
 
 function parseExternalReference(ref: unknown): {
@@ -96,13 +100,14 @@ export const Route = createFileRoute("/api/mp/webhook")({
           return Response.json({ ok: true, ignored: true });
         }
 
+        const signatureDataId = (url.searchParams.get("data.id") ?? dataId).trim();
         const webhookSecret = (process.env["MP_WEBHOOK_SECRET"] ?? "").trim();
         if (webhookSecret) {
           const okSig = verifyMpSignature({
             secret: webhookSecret,
             xSignature: request.headers.get("x-signature"),
             xRequestId: request.headers.get("x-request-id"),
-            dataId,
+            dataId: signatureDataId,
           });
           if (!okSig) {
             return Response.json(
