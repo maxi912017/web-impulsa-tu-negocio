@@ -107,20 +107,26 @@ const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
   esquemas_unifilares: [{ src: "/apps/unifilares-1.jpg", label: "Editor de esquemas AEA" }],
 };
 
+const APP_TAGLINE_OVERRIDES: Record<string, string> = {
+  calculadora_obras: "Presupuestá más rápido, comprá exacto y controlá cada obra desde tu celular.",
+  esquemas_unifilares:
+    "Dibujá esquemas unifilares claros y prolijos en minutos, listos para entregar.",
+};
+
 const APP_DETAILED_FEATURES: Record<string, string[]> = {
   calculadora_obras: [
-    "75 tareas constructivas en 18 rubros (cimientos, platea H21, muros, revoques, techos, pisos, pintura y más según Chandías).",
-    "Mini-calculadora dimensional y planilla de locales: cargá Largo × Ancho × Alto, descontá aberturas y ajustá con flechas rápidas (±1 / ±5 / ±10).",
-    "Presupuestos opcionales (Cap. 20.1) y exportación a PDF con tu logo recortable/zoom y color propio (sin marca de agua en Premium).",
-    "Control integral de obras: avance por etapa, pagos a empleados y proveedores, subcontratos y saldo de caja.",
-    "Archivos, fotos, recibos, planos y respaldos privados cifrados en la nube (Premium).",
-    "Recordatorios con alertas para citas, visitas y vencimientos, más integración opcional con Google Calendar y Contactos.",
-    "App web para PC e instalable en celulares Android y iPhone (PWA).",
+    "Calculá materiales exactos en minutos y armá tu lista de compra lista para el corralón, sin errores ni desperdicios.",
+    "Cargá medidas directo de tus planos o ambiente por ambiente: la app descuenta aberturas y suma todo automáticamente.",
+    "Generá presupuestos profesionales en PDF con el logo y los colores de tu empresa, listos para enviar al cliente por WhatsApp.",
+    "Llevá el control real de cada obra: avance por etapa, dinero por cobrar, pagos pendientes, jornales y saldo de caja al día.",
+    "Centralizá comprobantes, recibos, fotos de avance y planos en la nube privada de cada proyecto para encontrarlos al instante.",
+    "Agendá visitas, vencimientos y citas con recordatorios automáticos para no olvidarte de ningún pago ni entrega.",
+    "Usala en la oficina desde la PC o en la obra desde el celular, instalable en Android y iPhone como una app nativa.",
   ],
   esquemas_unifilares: [
-    "Editor visual rápido de esquemas unifilares eléctricos domiciliarios y comerciales.",
-    "Símbolos normalizados: acometida, medidor, térmicas, diferenciales, líneas seccionales y circuitos.",
-    "Exportación en SVG vectorial y PNG de alta resolución (300 DPI) listo para imprimir o presentar.",
+    "Armá diagramas unifilares domiciliarios y comerciales en minutos desde una interfaz simple y directa.",
+    "Conectá acometida, medidor, térmicas, diferenciales y circuitos con simbología profesional lista para usar.",
+    "Exportá tus planos en alta resolución (PNG 300 DPI) o formato vectorial (SVG), listos para imprimir o presentar.",
   ],
 };
 
@@ -639,7 +645,9 @@ function MisAppsPage() {
                       </div>
 
                       <h2 className="text-xl font-bold text-white">{app.name}</h2>
-                      <p className="text-sm text-white/75">{app.tagline}</p>
+                      <p className="text-sm text-white/75">
+                        {APP_TAGLINE_OVERRIDES[app.slug] ?? app.tagline}
+                      </p>
 
                       {featuresList.length > 0 && (
                         <div className="rounded-xl border border-white/10 bg-black/25 p-3.5">

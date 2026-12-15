@@ -44,19 +44,19 @@ export const APPS_CATALOG: AppProduct[] = [
     slug: "calculadora_obras",
     name: "ObraPro · Gestión de Obras y Cómputo de Materiales",
     shortName: "ObraPro",
-    tagline: "Cómputo métrico, presupuestos en PDF y control integral de obra",
+    tagline: "Presupuestá más rápido, comprá exacto y controlá cada obra desde tu celular",
     description:
-      "Sistema en la nube para constructoras, técnicos y maestros mayores de obra. Calculá materiales de 75 tareas según Chandías, armá presupuestos comerciales con tu marca y controlá gastos, personal y archivos cifrados desde el celular.",
+      "Dejá atrás las planillas sueltas y los cálculos a mano. ObraPro reúne cómputo de materiales, presupuestos en PDF con tu logo propio, pagos de personal y proveedores, y toda la documentación de obra en un solo lugar.",
     appUrl: "https://obras.impulsatunegocio.digital",
     trialDays: 7,
     status: "available",
     features: [
-      "75 tareas constructivas en 18 rubros (cimientos, plateas, muros, techos y más)",
-      "Mini-calculadora dimensional por tramos con descuento automático de aberturas",
-      "Presupuesto opcional (Cap. 20.1 Chandías) y exportación a PDF con tu logo y matrícula",
-      "Control de caja por obra, pagos a empleados, compras en corralón y calendario",
-      "Planilla de locales para computar pisos, zócalos, revoques y pintura de una vez",
-      "Datos y documentos aislados y cifrados de extremo a extremo por empresa",
+      "Calculá materiales exactos en minutos y armá tu lista de compra lista para el corralón",
+      "Cargá medidas directo de tus planos o ambiente por ambiente con descuento de aberturas",
+      "Generá presupuestos en PDF con el logo y los colores de tu empresa listos para enviar",
+      "Controlá el avance de cada obra, pagos a empleados y proveedores, y tu saldo de caja",
+      "Guardá comprobantes, fotos y planos en la nube privada de cada proyecto",
+      "Usala desde la PC o en el celular, instalable en Android y iPhone como una app nativa",
     ],
     plans: [
       {
