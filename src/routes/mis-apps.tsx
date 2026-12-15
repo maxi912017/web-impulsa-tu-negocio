@@ -113,7 +113,7 @@ const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
 const APP_TAGLINE_OVERRIDES: Record<string, string> = {
   calculadora_obras: "Presupuestá más rápido, comprá exacto y controlá cada obra desde tu celular.",
   esquemas_unifilares:
-    "Dibujá esquemas unifilares claros y prolijos en minutos, listos para entregar.",
+    "Creá esquemas unifilares claros y prolijos en minutos, sin las complicaciones de aprender programas complejos.",
 };
 
 const APP_DETAILED_FEATURES: Record<string, string[]> = {
