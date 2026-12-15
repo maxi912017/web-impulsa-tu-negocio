@@ -62,7 +62,7 @@ export const Route = createFileRoute("/mis-apps")({
       {
         name: "description",
         content:
-          "Gestioná tus licencias, activá tu prueba de 7 días o renová tus apps con Mercado Pago.",
+          "Gestioná tus licencias, activá tu prueba gratis o renová tus apps con Mercado Pago.",
       },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/mis-apps` }],
@@ -345,7 +345,7 @@ function MisAppsPage() {
         if (error) throw error;
         toast.success(
           data.session
-            ? "¡Cuenta creada con 7 días de prueba gratis!"
+            ? "¡Cuenta creada! Ya podés activar tu prueba gratis en la app que elijas."
             : "Cuenta creada. Revisá tu correo para confirmar y activar tu prueba gratis.",
         );
       } else {
