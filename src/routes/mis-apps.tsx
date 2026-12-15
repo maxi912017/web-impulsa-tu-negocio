@@ -122,6 +122,7 @@ const APP_DETAILED_FEATURES: Record<string, string[]> = {
     "Cargá medidas directo de tus planos o ambiente por ambiente: la app descuenta aberturas y suma todo automáticamente.",
     "Generá presupuestos profesionales en PDF con el logo y los colores de tu empresa, listos para enviar al cliente por WhatsApp.",
     "Llevá el control real de cada obra: avance por etapa, dinero por cobrar, pagos pendientes, jornales y saldo de caja al día.",
+    "Valores de referencia UOCRA por día y por hora actualizables automáticamente para calcular jornales y mano de obra al instante.",
     "Centralizá comprobantes, recibos, fotos de avance y planos en la nube privada de cada proyecto para encontrarlos al instante.",
     "Agendá visitas, vencimientos y citas con recordatorios automáticos para no olvidarte de ningún pago ni entrega.",
     "Usala en la oficina desde la PC o en la obra desde el celular, instalable en Android y iPhone como una app nativa.",
