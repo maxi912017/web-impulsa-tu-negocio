@@ -104,7 +104,10 @@ const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
     { src: "/apps/obrapro-obras.png", label: "Obras activas" },
     { src: "/apps/obrapro-caja.jpg", label: "Pagos y Caja" },
   ],
-  esquemas_unifilares: [{ src: "/apps/unifilares-1.jpg", label: "Editor de esquemas AEA" }],
+  esquemas_unifilares: [
+    { src: "/apps/unifilares-1.jpg", label: "Vista vertical · Esquema domiciliario" },
+    { src: "/apps/unifilares-2.jpg", label: "Vista horizontal · Tablero seccional" },
+  ],
 };
 
 const APP_TAGLINE_OVERRIDES: Record<string, string> = {
@@ -122,11 +125,13 @@ const APP_DETAILED_FEATURES: Record<string, string[]> = {
     "Centralizá comprobantes, recibos, fotos de avance y planos en la nube privada de cada proyecto para encontrarlos al instante.",
     "Agendá visitas, vencimientos y citas con recordatorios automáticos para no olvidarte de ningún pago ni entrega.",
     "Usala en la oficina desde la PC o en la obra desde el celular, instalable en Android y iPhone como una app nativa.",
+    "Soporte técnico directo por WhatsApp y sugerencias de mejoras sin intermediarios.",
   ],
   esquemas_unifilares: [
     "Armá diagramas unifilares domiciliarios y comerciales en minutos desde una interfaz simple y directa.",
     "Conectá acometida, medidor, térmicas, diferenciales y circuitos con simbología profesional lista para usar.",
     "Exportá tus planos en alta resolución (PNG 300 DPI) o formato vectorial (SVG), listos para imprimir o presentar.",
+    "Soporte técnico directo por WhatsApp y sugerencias de mejoras sin intermediarios.",
   ],
 };
 
