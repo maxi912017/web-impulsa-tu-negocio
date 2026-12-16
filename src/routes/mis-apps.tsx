@@ -118,7 +118,7 @@ const APP_TAGLINE_OVERRIDES: Record<string, string> = {
 
 const APP_DETAILED_FEATURES: Record<string, string[]> = {
   calculadora_obras: [
-    "Cálculo rápido en obra: elegí la tarea (pared, platea, revoque, techo y más), ingresá 2 medidas y obtené materiales, receta en baldes y lista lista para compartir por WhatsApp.",
+    "Asistente de obra por texto y audio desde la pantalla principal: dictá o escribí qué vas a construir y obtené materiales, receta en baldes y lista lista para compartir por WhatsApp.",
     "Calculá materiales exactos en minutos y armá tu lista de compra lista para el corralón, sin errores ni desperdicios.",
     "Cargá medidas directo de tus planos o ambiente por ambiente: la app descuenta aberturas y suma todo automáticamente.",
     "Generá presupuestos profesionales en PDF con el logo y los colores de tu empresa, listos para enviar al cliente por WhatsApp.",
