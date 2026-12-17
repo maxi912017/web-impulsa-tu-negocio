@@ -70,7 +70,7 @@ export function AppsStoreSection() {
 
         <Link
           to="/mis-apps"
-          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/45 bg-[#d7fe3b]/10 px-5 py-3 text-sm font-bold text-[#d7fe3b] transition hover:bg-[#d7fe3b]/20"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/45 bg-[#d7fe3b]/10 px-5 py-3 text-sm font-bold !text-[#d7fe3b] transition hover:bg-[#d7fe3b]/20"
         >
           <LayoutGrid size={17} />
           Abrir mi panel Mis Apps
@@ -184,18 +184,18 @@ export function AppsStoreSection() {
                       <Link
                         to="/mis-apps"
                         search={{ app: app.slug }}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/10 px-4 py-3 text-sm font-semibold text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/20"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/10 px-4 py-3 text-sm font-bold !text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/20"
                       >
-                        Probar {app.trialDays} días gratis
+                        <span>Probar {app.trialDays} días gratis</span>
                         <ArrowUpRight size={16} />
                       </Link>
                       <Link
                         to="/mis-apps"
                         search={{ app: app.slug, plan: planPrincipal.id }}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] px-4 py-3 text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90"
+                        className="neon-lime-btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold !text-[#070d02] transition-transform hover:-translate-y-0.5"
                       >
                         <CreditCard size={16} />
-                        Suscribirme ahora
+                        <span>Suscribirme ahora</span>
                       </Link>
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-white/50">
@@ -240,14 +240,14 @@ export function AppsStoreSection() {
             href={WHATSAPP_APP_MEDIDA}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] px-5 py-3 text-sm font-extrabold text-[#0b0f0a] transition hover:opacity-90 lg:flex-initial"
+            className="neon-lime-btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-extrabold !text-[#070d02] transition-transform hover:-translate-y-0.5 lg:flex-initial"
           >
-            Cotizar mi App a medida
+            <span>Cotizar mi App a medida</span>
             <ArrowUpRight size={16} />
           </a>
           <a
             href="#servicios"
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 lg:flex-initial"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold !text-white transition hover:bg-white/10 lg:flex-initial"
           >
             Ver Páginas Web y Servicios
           </a>

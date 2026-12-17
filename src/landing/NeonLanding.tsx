@@ -335,14 +335,14 @@ function Landing() {
                 </a>
                 <a
                   href="#apps"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15"
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold !text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15"
                 >
                   <Sparkles size={17} />
                   <span>Ver Apps disponibles (Demo gratis)</span>
                 </a>
                 <Link
                   to="/mis-apps"
-                  className="inline-flex min-h-[46px] items-center gap-1.5 px-2 text-xs font-semibold text-white/80 underline-offset-4 transition hover:text-[#d7fe3b] hover:underline"
+                  className="inline-flex min-h-[46px] items-center gap-1.5 px-2 text-xs font-semibold !text-white/85 underline-offset-4 transition hover:!text-[#d7fe3b] hover:underline"
                 >
                   <LayoutGrid size={15} className="text-[#d7fe3b]" />
                   <span>Ir a mi cuenta Mis Apps</span>
@@ -634,7 +634,7 @@ function Landing() {
                     <td>Prueba gratis, uso en PC y móvil PWA, nube cifrada y soporte WhatsApp</td>
                     <td>Inmediato (hoy)</td>
                     <td>
-                      <Link to="/mis-apps" className="font-semibold text-[#d7fe3b] underline">
+                      <Link to="/mis-apps" className="font-semibold !text-[#d7fe3b] underline">
                         Probar gratis en Mis Apps
                       </Link>
                     </td>

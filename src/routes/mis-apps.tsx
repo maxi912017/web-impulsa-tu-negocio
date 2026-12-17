@@ -410,7 +410,7 @@ function MisAppsPage() {
               <button
                 type="button"
                 onClick={() => openAuthFor(null, "signup")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#d7fe3b] px-3.5 py-2 text-xs font-bold text-[#0b0f0a] hover:opacity-90"
+                className="neon-lime-btn inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-extrabold !text-[#070d02]"
               >
                 Crear cuenta
               </button>
@@ -655,14 +655,16 @@ function MisAppsPage() {
                               type="button"
                               disabled={payingSlug === app.slug}
                               onClick={() => void handleCheckout(app.slug, chosenPlan.id)}
-                              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
+                              className="neon-lime-btn inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold !text-[#070d02] disabled:opacity-50"
                             >
                               {payingSlug === app.slug ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
                               ) : (
                                 <CreditCard size={16} />
                               )}
-                              Pagar con Mercado Pago · {formatArs(chosenPlan.priceArs)}
+                              <span>
+                                Pagar con Mercado Pago · {formatArs(chosenPlan.priceArs)}
+                              </span>
                             </button>
                             <p className="text-center text-[11px] text-white/50">
                               {active ? "Suma" : "Activa"} <b>{chosenPlan.days} días</b> en tu
@@ -760,14 +762,14 @@ function MisAppsPage() {
               <button
                 type="button"
                 onClick={() => setModoAuth("login")}
-                className={`rounded-lg py-2 font-semibold ${modoAuth === "login" ? "bg-[#d7fe3b] text-[#0b0f0a]" : "text-white/70"}`}
+                className={`rounded-lg py-2 font-bold ${modoAuth === "login" ? "neon-lime-btn !text-[#070d02]" : "text-white/70"}`}
               >
                 Iniciar sesión
               </button>
               <button
                 type="button"
                 onClick={() => setModoAuth("signup")}
-                className={`rounded-lg py-2 font-semibold ${modoAuth === "signup" ? "bg-[#d7fe3b] text-[#0b0f0a]" : "text-white/70"}`}
+                className={`rounded-lg py-2 font-bold ${modoAuth === "signup" ? "neon-lime-btn !text-[#070d02]" : "text-white/70"}`}
               >
                 Crear cuenta
               </button>
@@ -820,10 +822,10 @@ function MisAppsPage() {
               <button
                 type="submit"
                 disabled={submittingAuth}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
+                className="neon-lime-btn inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold !text-[#070d02] disabled:opacity-50"
               >
                 {submittingAuth && <Loader2 className="h-4 w-4 animate-spin" />}
-                {modoAuth === "signup" ? "Crear cuenta gratis" : "Ingresar"}
+                <span>{modoAuth === "signup" ? "Crear cuenta gratis" : "Ingresar"}</span>
               </button>
             </form>
 

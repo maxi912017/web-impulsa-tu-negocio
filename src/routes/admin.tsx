@@ -411,7 +411,7 @@ function AdminPage() {
                     type="button"
                     disabled={savingSlug === app.slug}
                     onClick={() => void saveApp(app)}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#d7fe3b] px-4 py-2 text-xs font-bold text-[#0b0f0a] transition-opacity hover:opacity-90 disabled:opacity-50"
+                    className="neon-lime-btn inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold !text-[#070d02] disabled:opacity-50"
                   >
                     {savingSlug === app.slug ? (
                       <Loader2 size={14} className="animate-spin" />

@@ -25,9 +25,11 @@
   box-sizing: border-box;
 }
 
-.neon-landing a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  .neon-landing a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .neon-container {
