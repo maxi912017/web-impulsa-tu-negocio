@@ -45,18 +45,18 @@ export const APPS_CATALOG: AppProduct[] = [
     name: "ObraPro · Gestión de Obras y Cómputo de Materiales",
     shortName: "ObraPro",
     tagline:
-      "Cómputo automático de materiales, Asistente con IA por voz y PDF profesional listo para enviar por WhatsApp",
+      "Dejá de perder horas sacando cuentas: hablale al Asistente, sacá el cómputo exacto y mandá el PDF o WhatsApp en 30 segundos",
     description:
-      "Cargás las medidas y ObraPro arma automáticamente el cómputo de materiales, el presupuesto detallado y un documento PDF profesional con tu logo listo para enviar al cliente por WhatsApp. Incluye Asistente con IA Google Gemini por voz y texto.",
+      "Presupuestá más rápido, comprá exacto y controlá cada obra desde tu celular: dictale las medidas al Asistente con IA, enviá la lista por WhatsApp o generá el PDF con tu logo. Incluye UOCRA al día, empleados, caja y nube por obra.",
     appUrl: "https://obras.impulsatunegocio.digital",
     trialDays: 3,
     status: "available",
     features: [
-      "Cómputo automático de materiales y documento PDF profesional listo para enviar por WhatsApp",
-      "Asistente con IA Google Gemini por voz y texto: calcula m², arma presupuestos, crea listados/PDF y responde dudas de obra, vencimientos y pagos",
-      "Presupuestos con tu logo y colores de marca, valores UOCRA actualizados y control de caja",
-      "Demo completa sin restricciones ni marcas de agua durante los días de prueba",
-      "Funciona en PC e instalable en Android y iPhone como app nativa (PWA)",
+      "Presupuestá en 30 segundos por voz o texto: materiales, mezcla en baldes y mano de obra",
+      "Mandá la lista directo por WhatsApp (modo rápido) o generá el PDF con tu logo",
+      "Escalas UOCRA actualizadas + control de empleados, caja y recordatorios",
+      "Nube privada por obra para subir planos, recibos y fotos desde el celular",
+      "Demo completa y sin marca de agua durante tus días de prueba gratis",
     ],
     plans: [
       {

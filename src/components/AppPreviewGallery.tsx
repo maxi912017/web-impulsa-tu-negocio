@@ -21,29 +21,25 @@ export const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
 
 export const APP_TAGLINE_OVERRIDES: Record<string, string> = {
   calculadora_obras:
-    "Cómputo automático de materiales, Asistente con IA por voz y PDF profesional listo para enviar por WhatsApp.",
+    "Dejá de perder horas sacando cuentas: hablale al Asistente, sacá el cómputo exacto y mandá el PDF o WhatsApp en 30 segundos.",
   esquemas_unifilares:
-    "Creá esquemas unifilares claros y prolijos en minutos, sin las complicaciones de aprender programas complejos.",
+    "Terminá tus esquemas unifilares en minutos y entregá planos prolijos hoy mismo, sin pelearte con programas complejos.",
 };
 
 export const APP_DETAILED_FEATURES: Record<string, string[]> = {
   calculadora_obras: [
-    "Cómputo automático de materiales y presupuesto PDF en un clic: cargás las medidas y la app calcula bolsas, bolsones, hierros y mano de obra, generando un documento PDF profesional con tu logo listo para enviar al cliente por WhatsApp.",
-    "Asistente Inteligente con IA Google Gemini por voz continua y texto: hablale o escribile para pedir cálculos de m², presupuestos completos o solo mano de obra, crear listados y PDFs automáticos, consultar vencimientos de hoy, pagos a empleados, saldo de caja, recetas en baldes y dudas técnicas de obra.",
-    "Lista de compra redondeada para el corralón (bolsas, bolsones de 500/1.000 kg, barras de 12 m) con descuento automático de puertas y ventanas.",
-    "Llevá el control real de cada obra: avance por etapa, dinero por cobrar, pagos pendientes, jornales y saldo de caja al día.",
-    "Valores de referencia UOCRA por día y por hora actualizables automáticamente para calcular jornales y mano de obra al instante.",
-    "Centralizá comprobantes, recibos, fotos de avance y planos PDF en la nube privada de cada proyecto + backups completos.",
-    "Probá todas las funciones completas durante tu demo gratis: sin marcas de agua ni bloqueos hasta que finalice tu período de prueba.",
-    "Usala en la oficina desde la PC o en la obra desde el celular, instalable en Android y iPhone como una app nativa (PWA).",
-    "Soporte técnico directo por WhatsApp y nuevas funciones incluidas gratis en tu suscripción.",
+    "Presupuestá en 30 segundos (sin errores): dictale las medidas por audio y la app calcula materiales, mezcla en baldes y mano de obra al instante.",
+    "Elegí cómo entregar: si sos albañil, mandá la lista directo por WhatsApp sin vueltas; si tenés empresa, generá el PDF con tu logo listo para el cliente.",
+    "Nunca más cobres de menos: escalas salariales UOCRA actualizadas automáticamente + control de empleados, jornales y caja por obra.",
+    "Todo tu estudio en el bolsillo: agenda con recordatorios de vencimientos y nube privada por obra para subir planos, recibos y fotos desde el celular.",
+    "Probala completa y gratis hoy: sin marcas de agua ni bloqueos durante tu período de prueba (PC, Android y iPhone).",
+    "Soporte técnico directo por WhatsApp y mejoras continuas incluidas.",
   ],
   esquemas_unifilares: [
-    "Armá diagramas unifilares domiciliarios y comerciales en minutos desde una interfaz simple y directa, sin aprender CAD complejo.",
-    "Conectá acometida, medidor, térmicas, diferenciales y circuitos con simbología profesional lista para presentar.",
-    "Exportá tus planos limpios en alta resolución (PNG 300 DPI) o formato vectorial (SVG) listos para imprimir o adjuntar.",
-    "Funciona en PC y también instalable en tu celular o tablet (PWA) con una sola cuenta unificada.",
-    "Soporte técnico directo por WhatsApp y sugerencias de mejoras sin intermediarios.",
+    "Ahorrá horas de dibujo: armá unifilares domiciliarios y comerciales en minutos desde una pantalla simple y directa.",
+    "Simbología profesional lista para conectar: acometida, medidor, térmicas, diferenciales y circuitos sin errores.",
+    "Entregá planos impecables: exportá en PNG 300 DPI o SVG vectorial desde PC o celular (PWA).",
+    "Soporte técnico directo por WhatsApp y mejoras continuas incluidas.",
   ],
 };
 
