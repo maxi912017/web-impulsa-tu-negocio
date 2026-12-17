@@ -21,17 +21,17 @@ export const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
 
 export const APP_TAGLINE_OVERRIDES: Record<string, string> = {
   calculadora_obras:
-    "Dejá de perder horas sacando cuentas: hablale al Asistente, sacá el cómputo exacto y mandá el PDF o WhatsApp en 30 segundos.",
+    "Gestión integral de obras con calculadora rápida de materiales listos para pedir en el corralón, presupuestos editables en PDF y Asistente con IA.",
   esquemas_unifilares:
     "Terminá tus esquemas unifilares en minutos y entregá planos prolijos hoy mismo, sin pelearte con programas complejos.",
 };
 
 export const APP_DETAILED_FEATURES: Record<string, string[]> = {
   calculadora_obras: [
-    "Presupuestá en 30 segundos (sin errores): dictale las medidas por audio y la app calcula materiales, mezcla en baldes y mano de obra al instante.",
-    "Elegí cómo entregar: si sos albañil, mandá la lista directo por WhatsApp sin vueltas; si tenés empresa, generá el PDF con tu logo listo para el cliente.",
-    "Nunca más cobres de menos: escalas salariales UOCRA actualizadas automáticamente + control de empleados, jornales y caja por obra.",
-    "Todo tu estudio en el bolsillo: agenda con recordatorios de vencimientos y nube privada por obra para subir planos, recibos y fotos desde el celular.",
+    "Calculadora rápida de materiales listos para el corralón: ingresás las medidas (o dictás por voz al Asistente IA) y obtenés bolsas, bolsones, hierros y mezcla en baldes para enviar directo al cliente por WhatsApp o PDF.",
+    "Generación real de presupuestos editables: elegís Trabajo completo (Materiales + Mano de obra) o Solo Mano de obra, ajustás los precios de cada tarea, agregás ítems manuales, cargas sociales, gastos generales, beneficio e impuestos y descargás el PDF con tu logo.",
+    "Gestión completa de obras: avance por etapa, clientes, agenda con recordatorios de vencimientos y nube privada por obra para subir planos, recibos y fotos desde el celular.",
+    "Escalas salariales UOCRA actualizadas automáticamente + control de empleados, jornales, pagos a proveedores y saldo de caja.",
     "Probala completa y gratis hoy: sin marcas de agua ni bloqueos durante tu período de prueba (PC, Android y iPhone).",
     "Soporte técnico directo por WhatsApp y mejoras continuas incluidas.",
   ],

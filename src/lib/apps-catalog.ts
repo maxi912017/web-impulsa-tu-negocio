@@ -45,17 +45,17 @@ export const APPS_CATALOG: AppProduct[] = [
     name: "ObraPro · Gestión de Obras y Cómputo de Materiales",
     shortName: "ObraPro",
     tagline:
-      "Dejá de perder horas sacando cuentas: hablale al Asistente, sacá el cómputo exacto y mandá el PDF o WhatsApp en 30 segundos",
+      "Gestión integral de obras con calculadora rápida de materiales listos para pedir en el corralón y presupuestos editables en PDF",
     description:
-      "Presupuestá más rápido, comprá exacto y controlá cada obra desde tu celular: dictale las medidas al Asistente con IA, enviá la lista por WhatsApp o generá el PDF con tu logo. Incluye UOCRA al día, empleados, caja y nube por obra.",
+      "App de gestión de obras cuyo fuerte es la calculadora rápida de materiales listos para enviar al cliente y pedir en el corralón. Armá presupuestos reales editables ítem por ítem (trabajo completo o solo mano de obra), controlá empleados con escala UOCRA, finanzas, recordatorios y documentos en la nube.",
     appUrl: "https://obras.impulsatunegocio.digital",
     trialDays: 3,
     status: "available",
     features: [
-      "Presupuestá en 30 segundos por voz o texto: materiales, mezcla en baldes y mano de obra",
-      "Mandá la lista directo por WhatsApp (modo rápido) o generá el PDF con tu logo",
-      "Escalas UOCRA actualizadas + control de empleados, caja y recordatorios",
-      "Nube privada por obra para subir planos, recibos y fotos desde el celular",
+      "Calculadora rápida de materiales listos para el corralón (por medidas o voz con IA) para mandar por WhatsApp o PDF",
+      "Presupuestos reales editables ítem por ítem: Trabajo completo o Solo Mano de obra, márgenes e impuestos + PDF con tu logo",
+      "Gestión integral de obras: avance, finanzas, caja, recordatorios y nube privada por obra para planos y comprobantes",
+      "Escalas UOCRA actualizadas + control de empleados, jornales y pagos",
       "Demo completa y sin marca de agua durante tus días de prueba gratis",
     ],
     plans: [
