@@ -4,10 +4,11 @@ import {
   ArrowUpRight,
   Check,
   Code2,
+  LayoutGrid,
   LayoutTemplate,
   Mail,
-  Palette,
   Rocket,
+  Sparkles,
   X,
   Zap,
 } from "lucide-react";
@@ -145,7 +146,7 @@ function HeaderBrand() {
         <span id="header-brand-name" className="neon-brand-name">
           impulsa tu negocio<span className="neon-brand-dot">.dev</span>
         </span>
-        <small>estudio digital · webs que crecen</small>
+        <small>páginas web · apps a medida · software</small>
       </span>
     </a>
   );
@@ -179,7 +180,7 @@ function FooterBrand() {
         </span>
         <div className="neon-footer-brand-tagline">
           <span className="neon-tagline-line" aria-hidden="true" />
-          <span className="neon-tagline-text">ESTUDIO DIGITAL · WEBS QUE CRECEN</span>
+          <span className="neon-tagline-text">PÁGINAS WEB · APPS A MEDIDA · SOFTWARE SAAS</span>
           <span className="neon-tagline-line" aria-hidden="true" />
         </div>
       </div>
@@ -196,14 +197,14 @@ function Header() {
       <div className="neon-container neon-header-inner">
         <HeaderBrand />
         <nav id="site-nav" className="neon-nav" aria-label="Navegación principal">
-          <a href="#servicios">Servicios</a>
-          <a href="#apps">Apps</a>
-          <a id="nav-item-portafolio" href="#portafolio" className="neon-nav-highlight">
-            <span>Portfolio</span>
-            <span className="neon-nav-badge">Casos</span>
+          <a href="#servicios">Páginas Web</a>
+          <a href="#apps-medida">Apps a Medida</a>
+          <a href="#apps" className="neon-nav-highlight">
+            <span>Apps Disponibles</span>
+            <span className="neon-nav-badge">Demo gratis</span>
           </a>
-          <a id="nav-item-testimonios" href="#testimonios">
-            Reseñas
+          <a id="nav-item-portafolio" href="#portafolio">
+            Portfolio
           </a>
           <a id="nav-item-preguntas" href="#preguntas">
             Preguntas
@@ -236,22 +237,22 @@ function Header() {
       {open && (
         <nav id="site-mobile-nav" className="neon-mobile-nav" aria-label="Navegación móvil">
           <a href="#servicios" onClick={close}>
-            Servicios
+            Páginas Web
           </a>
-          <a href="#apps" onClick={close}>
-            Apps SaaS
+          <a href="#apps-medida" onClick={close}>
+            Apps a Medida
           </a>
-          <a href="#portafolio" onClick={close} className="neon-mobile-highlight">
-            Portfolio <span className="neon-nav-badge">Casos</span>
+          <a href="#apps" onClick={close} className="neon-mobile-highlight">
+            Apps Disponibles <span className="neon-nav-badge">Demo gratis</span>
           </a>
-          <a href="#testimonios" onClick={close}>
-            Reseñas
+          <a href="#portafolio" onClick={close}>
+            Portfolio y Casos
           </a>
           <a href="#preguntas" onClick={close}>
             Preguntas
           </a>
           <Link to="/mis-apps" onClick={close} className="neon-mobile-highlight">
-            Mis Apps
+            Panel Mis Apps
           </Link>
         </nav>
       )}
@@ -305,7 +306,9 @@ function Landing() {
                     impulsa tu negocio<span className="neon-brand-dot">.dev</span>
                   </span>
                   <span className="neon-hero-brand-sep">·</span>
-                  <span className="neon-hero-brand-tagline">Estudio digital · Webs que crecen</span>
+                  <span className="neon-hero-brand-tagline">
+                    Páginas Web · Apps a Medida · Software SaaS
+                  </span>
                 </span>
               </div>
               <div className="neon-hero-main-title">
@@ -314,54 +317,116 @@ function Landing() {
                 </span>
               </div>
               <span className="neon-mono-label neon-hero-eyebrow">
-                DISEÑO WEB · DESARROLLO · VISIBILIDAD
+                CREACIÓN DE PÁGINAS WEB · APPS A MEDIDA · APPS LISTAS PARA USAR
               </span>
               <h1 className="neon-display">
-                Tu negocio merece
-                <br className="neon-hero-break" /> una <span>web que trabaje.</span>
+                Tu página web o tu app,
+                <br className="neon-hero-break" /> listas para <span>impulsar tu negocio.</span>
               </h1>
               <p className="neon-hero-intro">
-                Una presencia digital profesional para que te entiendan rápido, confíen en vos y te
-                encuentren cuando te buscan.
+                Creamos páginas web profesionales que convierten visitas en clientes, desarrollamos
+                aplicaciones y sistemas a medida para tu empresa, o podés probar gratis hoy mismo
+                nuestras apps listas para PC y celular.
               </p>
               <div id="hero-actions" className="neon-hero-actions">
-                <a id="hero-primary-cta" className="neon-primary-button" href="#contacto">
-                  <span>Pedir presupuesto</span>
+                <a id="hero-primary-cta" className="neon-primary-button" href="#servicios">
+                  <span>Cotizar Web o App a medida</span>
                   <ArrowUpRight size={17} />
                 </a>
+                <a
+                  href="#apps"
+                  className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15"
+                >
+                  <Sparkles size={17} />
+                  <span>Ver Apps disponibles (Demo gratis)</span>
+                </a>
+                <Link
+                  to="/mis-apps"
+                  className="inline-flex min-h-[46px] items-center gap-1.5 px-2 text-xs font-semibold text-white/80 underline-offset-4 transition hover:text-[#d7fe3b] hover:underline"
+                >
+                  <LayoutGrid size={15} className="text-[#d7fe3b]" />
+                  <span>Ir a mi cuenta Mis Apps</span>
+                </Link>
               </div>
               <div
-                className="neon-proof-stats"
+                className="mt-9 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3"
                 role="group"
-                aria-label="Lo que puede hacer una web profesional"
+                aria-label="Elegí qué necesita tu negocio"
               >
-                <div>
-                  <strong>01</strong>
-                  <span>mensaje claro</span>
-                </div>
-                <div>
-                  <strong>02</strong>
-                  <span>más confianza</span>
-                </div>
-                <div>
-                  <strong>03</strong>
-                  <span>más consultas</span>
-                </div>
+                <a
+                  href="#servicios"
+                  className="group rounded-xl border border-white/15 bg-black/55 p-4 backdrop-blur-sm transition hover:border-[#d7fe3b]/60 hover:bg-black/75"
+                >
+                  <div className="flex items-center justify-between">
+                    <strong className="font-mono text-xs font-bold text-[#d7fe3b]">
+                      01 · PÁGINAS WEB
+                    </strong>
+                    <ArrowUpRight
+                      size={15}
+                      className="text-white/50 transition group-hover:text-[#d7fe3b]"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-white">Landing pages y Sitios Web</p>
+                  <span className="mt-1 block text-xs leading-snug text-white/70">
+                    Con dominio propio incluido, SEO en Google y consultas directas a tu WhatsApp.
+                  </span>
+                </a>
+
+                <a
+                  href="#apps-medida"
+                  className="group rounded-xl border border-white/15 bg-black/55 p-4 backdrop-blur-sm transition hover:border-[#d7fe3b]/60 hover:bg-black/75"
+                >
+                  <div className="flex items-center justify-between">
+                    <strong className="font-mono text-xs font-bold text-[#d7fe3b]">
+                      02 · APPS A MEDIDA
+                    </strong>
+                    <ArrowUpRight
+                      size={15}
+                      className="text-white/50 transition group-hover:text-[#d7fe3b]"
+                    />
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-white">Sistemas para tu empresa</p>
+                  <span className="mt-1 block text-xs leading-snug text-white/70">
+                    Calculadoras, presupuestos PDF, turnos, clientes, stock e IA para PC y móvil.
+                  </span>
+                </a>
+
+                <a
+                  href="#apps"
+                  className="group rounded-xl border border-[#d7fe3b]/35 bg-[#121a0e]/80 p-4 backdrop-blur-sm transition hover:border-[#d7fe3b] hover:bg-[#172312]"
+                >
+                  <div className="flex items-center justify-between">
+                    <strong className="font-mono text-xs font-bold text-[#d7fe3b]">
+                      03 · MIS APPS LISTAS
+                    </strong>
+                    <ArrowUpRight size={15} className="text-[#d7fe3b]" />
+                  </div>
+                  <p className="mt-1.5 text-sm font-bold text-white">Probá gratis hoy mismo</p>
+                  <span className="mt-1 block text-xs leading-snug text-white/75">
+                    ObraPro, Esquemas Unifilares y más apps instalables en celular y PC con 1 cuenta.
+                  </span>
+                </a>
               </div>
             </div>
           </div>
         </section>
 
+        <section id="apps" aria-label="Catálogo integrado de aplicaciones Mis Apps">
+          <AppsStoreSection />
+        </section>
+
         <section id="servicios" className="neon-services">
           <div className="neon-container">
             <div className="neon-services-heading">
-              <span className="neon-mono-label neon-accent-label">QUÉ HACEMOS</span>
+              <span className="neon-mono-label neon-accent-label">
+                CREACIÓN DE PÁGINAS WEB Y APPS A MEDIDA
+              </span>
               <h2>
-                Elegí cómo querés que tu negocio <span>se vea online.</span>
+                Desarrollamos tu <span>página web o aplicación propia.</span>
               </h2>
               <p>
-                Diseñamos y desarrollamos soluciones digitales según lo que necesitás hoy,
-                preparadas para crecer mañana.
+                Elegí entre una landing rápida para captar clientes, un sitio web corporativo
+                completo o una aplicación hecha 100% a medida para automatizar tu negocio.
               </p>
             </div>
             <div className="neon-services-grid">
@@ -369,24 +434,24 @@ function Landing() {
                 <span className="neon-service-icon" aria-hidden="true">
                   <LayoutTemplate size={23} />
                 </span>
-                <h3 itemProp="name">Landing pages</h3>
-                <strong>Una página, una sola acción: que te escriban.</strong>
+                <h3 itemProp="name">Landing pages de venta</h3>
+                <strong>Una página enfocada en una sola acción: que te escriban.</strong>
                 <p itemProp="description">
-                  Ideal para una campaña, un servicio puntual o un lanzamiento. Todo apunta a que la
-                  persona consulte por WhatsApp o deje sus datos.
+                  Ideal para promocionar un servicio, una campaña o un lanzamiento profesional. Todo
+                  está diseñado para convertir visitas en consultas reales por WhatsApp.
                 </p>
                 <ul>
                   <li>
                     <Check size={17} />
-                    Mensaje claro desde el primer vistazo
+                    Mensaje claro y persuasivo desde el primer vistazo
                   </li>
                   <li>
                     <Check size={17} />
-                    Acceso directo a WhatsApp
+                    Botón directo a WhatsApp y carga ultrarrápida
                   </li>
                   <li>
                     <Check size={17} />
-                    Pensada para anuncios y redes
+                    Lista para anuncios en Instagram, Facebook y Google
                   </li>
                 </ul>
                 <ServiceOffer
@@ -395,10 +460,11 @@ function Landing() {
                   priceCaption="pago único en pesos"
                   includes={["Dominio propio gratis por 1 año (.com, .com.ar u otro)"]}
                   optional="Mantenimiento opcional $35.000 por mes: editamos o cargamos datos nuevos (hasta 3 hs por mes)"
-                  note="Empezá con la landing y, cuando tu negocio lo pida, pasá a la web completa."
-                  ctaLabel="Quiero esto"
+                  note="Empezá con tu landing y, cuando tu negocio crezca, escalala a sitio completo o app."
+                  ctaLabel="Quiero mi Landing"
                 />
               </article>
+
               <article
                 className="neon-service neon-service-featured"
                 itemScope
@@ -407,24 +473,24 @@ function Landing() {
                 <span className="neon-service-icon" aria-hidden="true">
                   <Rocket size={23} />
                 </span>
-                <h3 itemProp="name">Sitios web completos</h3>
-                <strong>La casa digital de tu negocio.</strong>
+                <h3 itemProp="name">Páginas web completas</h3>
+                <strong>La casa digital oficial de tu empresa o estudio.</strong>
                 <p itemProp="description">
-                  Varias secciones para contar quién sos, qué hacés y por qué elegirte. Una base
-                  para aparecer en Google y crecer con el tiempo.
+                  Múltiples secciones para mostrar tus servicios, catálogo, trabajos realizados y
+                  generar autoridad para posicionarte en Google en tu ciudad o en todo el país.
                 </p>
                 <ul>
                   <li>
                     <Check size={17} />
-                    Estructura pensada para buscadores
+                    Estructura optimizada para aparecer en Google (SEO)
                   </li>
                   <li>
                     <Check size={17} />
-                    Servicios, trabajos y contacto
+                    Secciones de servicios, portafolio, reseñas y contacto
                   </li>
                   <li>
                     <Check size={17} />
-                    Se amplía a medida que crecés
+                    Adaptada a celulares, tablets y computadoras
                   </li>
                 </ul>
                 <ServiceOffer
@@ -432,75 +498,94 @@ function Landing() {
                   price="$400.000"
                   priceCaption="pago único en pesos"
                   includes={[
-                    "Todo lo de la landing, dominio gratis por 1 año incluido",
-                    "Perfil de Google armado para que te dejen reseñas en Maps",
-                    "Optimización para que te encuentren en Google en tu zona",
+                    "Todo lo de la landing + dominio propio gratis por 1 año",
+                    "Perfil de Google Maps optimizado para recibir reseñas",
+                    "SEO local configurado para que te encuentren en tu zona",
                   ]}
-                  optional="Mantenimiento opcional $35.000 por mes: 3 hs de edición y carga de material nuevo, y más seguridad para la web y tus clientes"
-                  ctaLabel="Quiero esto"
+                  optional="Mantenimiento opcional $35.000 por mes: hasta 3 hs de actualización de contenidos y soporte"
+                  ctaLabel="Quiero mi Página Web"
                 />
               </article>
-              <article className="neon-service" itemScope itemType="https://schema.org/Service">
+
+              <article
+                id="apps-medida"
+                className="neon-service neon-service-featured"
+                itemScope
+                itemType="https://schema.org/Service"
+              >
                 <span className="neon-service-icon" aria-hidden="true">
                   <Code2 size={23} />
                 </span>
-                <h3 itemProp="name">Web apps a medida</h3>
-                <strong>Automatizá lo que hoy te roba horas.</strong>
+                <h3 itemProp="name">Apps y sistemas a medida</h3>
+                <strong>Tu propio software en PC e instalable en el celular (PWA).</strong>
                 <p itemProp="description">
-                  Sistemas hechos para tu forma de trabajar: turnos, presupuestos, gestión de
-                  clientes o catálogos autogestionables.
+                  Desarrollamos aplicaciones exclusivas para tu forma de trabajar: calculadoras de
+                  costos, presupuestos en PDF con tu logo, turnos, gestión de clientes, caja o IA.
                 </p>
                 <ul>
                   <li>
                     <Check size={17} />
-                    Herramientas hechas para tu negocio
+                    Base de datos privada en la nube y acceso multiusuario
                   </li>
                   <li>
                     <Check size={17} />
-                    Menos tareas repetitivas
+                    Instalable en Android, iPhone y PC sin pasar por tiendas complejas
                   </li>
                   <li>
                     <Check size={17} />
-                    Experiencias fáciles de usar
+                    Integración con WhatsApp, PDFs automáticos, cobros e IA
                   </li>
                 </ul>
                 <ServiceOffer
-                  projectType="Web app a medida"
-                  note="Se cotiza según lo que haya que automatizar. Contanos tu caso y te pasamos un presupuesto."
-                  ctaLabel="Consultar por esto"
-                  withEmail={false}
+                  projectType="App o sistema a medida"
+                  includes={[
+                    "Diseño adaptado 100% al flujo real de tu negocio",
+                    "Dominio o subdominio propio y capacitación de uso",
+                  ]}
+                  note="Contanos qué proceso querés automatizar y armamos una propuesta a medida por etapas."
+                  ctaLabel="Cotizar App a medida"
                 />
               </article>
+
               <article className="neon-service" itemScope itemType="https://schema.org/Service">
                 <span className="neon-service-icon" aria-hidden="true">
-                  <Palette size={23} />
+                  <LayoutGrid size={23} />
                 </span>
-                <h3 itemProp="name">Identidad &amp; redes</h3>
-                <strong>Que tu marca se vea como tu trabajo.</strong>
+                <h3 itemProp="name">Apps listas por suscripción</h3>
+                <strong>Empezá a trabajar hoy mismo sin esperar desarrollo.</strong>
                 <p itemProp="description">
-                  Diseño gráfico, piezas para redes y una presencia visual coherente para que te
-                  reconozcan y recuerden.
+                  Accedé a nuestras aplicaciones ya creadas para oficios, construcción y servicios
+                  técnicos. Probá gratis con una sola cuenta y activá tu plan con Mercado Pago.
                 </p>
                 <ul>
                   <li>
                     <Check size={17} />
-                    Identidad visual consistente
+                    Días de prueba gratis sin ingresar tarjeta
                   </li>
                   <li>
                     <Check size={17} />
-                    Contenido para redes
+                    Actualizaciones, mejoras continuas y nube incluida
                   </li>
                   <li>
                     <Check size={17} />
-                    Diseño enfocado en tu público
+                    Soporte técnico directo por WhatsApp
                   </li>
                 </ul>
-                <ServiceOffer
-                  projectType="Identidad y redes"
-                  note="Se cotiza según lo que necesites: la identidad, piezas sueltas o un trabajo continuo."
-                  ctaLabel="Consultar por esto"
-                  withEmail={false}
-                />
+                <div className="neon-service-offer">
+                  <div className="neon-service-note">
+                    Explorá el catálogo de arriba o ingresá a tu panel Mis Apps para probarlas ahora.
+                  </div>
+                  <div className="neon-service-actions">
+                    <Link to="/mis-apps" className="neon-service-cta">
+                      <span>Ir a Mis Apps</span>
+                      <ArrowUpRight size={16} />
+                    </Link>
+                    <a href="#apps" className="neon-service-cta-alt">
+                      <Sparkles size={16} />
+                      <span>Ver catálogo</span>
+                    </a>
+                  </div>
+                </div>
               </article>
             </div>
           </div>
@@ -509,7 +594,7 @@ function Landing() {
         <section
           id="comparativa"
           className="neon-solutions-matrix-section"
-          aria-label="Comparativa de soluciones de desarrollo web"
+          aria-label="Comparativa de soluciones digitales"
         >
           <div className="neon-container">
             <div className="neon-matrix-header">
@@ -517,10 +602,11 @@ function Landing() {
                 GUÍA RÁPIDA · QUÉ TE CONVIENE
               </span>
               <h2 className="neon-section-title">
-                Comparativa de soluciones: <span>elegí según tu objetivo.</span>
+                Comparativa: <span>elegí el camino ideal para vos.</span>
               </h2>
               <p className="neon-portfolio-intro">
-                Para entender qué incluye cada uno, cuánto lleva y para qué sirve.
+                Ya sea usar una de nuestras apps listas hoy mismo, lanzar tu página web o crear un
+                sistema propio desde cero.
               </p>
             </div>
             <div
@@ -534,38 +620,49 @@ function Landing() {
                   <tr>
                     <th scope="col">Solución</th>
                     <th scope="col">Objetivo principal</th>
-                    <th scope="col">Funcionalidades clave</th>
-                    <th scope="col">Plazo estimado</th>
-                    <th scope="col">Canal directo</th>
+                    <th scope="col">Qué incluye</th>
+                    <th scope="col">Tiempo de entrega</th>
+                    <th scope="col">Cómo empezar</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td>
-                      <strong>Landing Page</strong>
+                      <strong>Apps listas (Mis Apps)</strong>
                     </td>
-                    <td>Conversión directa y captación de leads en campañas o anuncios</td>
-                    <td>Estructura persuasiva, carga ultrarrápida, botón directo a WhatsApp</td>
+                    <td>Resolver cálculos, presupuestos, obras o planos técnicos hoy mismo</td>
+                    <td>Prueba gratis, uso en PC y móvil PWA, nube cifrada y soporte WhatsApp</td>
+                    <td>Inmediato (hoy)</td>
+                    <td>
+                      <Link to="/mis-apps" className="font-semibold text-[#d7fe3b] underline">
+                        Probar gratis en Mis Apps
+                      </Link>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <strong>Landing Page ($200.000)</strong>
+                    </td>
+                    <td>Captar consultas rápidas desde redes sociales o anuncios</td>
+                    <td>Dominio gratis 1 año, diseño persuasivo y botón directo a WhatsApp</td>
                     <td>3 a 5 días</td>
                     <td>WhatsApp / Formulario</td>
                   </tr>
                   <tr>
                     <td>
-                      <strong>Sitio Web Completo</strong>
+                      <strong>Página Web Completa ($400.000)</strong>
                     </td>
-                    <td>Presencia corporativa oficial, catálogo de servicios y SEO en Google</td>
-                    <td>
-                      Múltiples secciones, optimización en buscadores, formulario de cotización
-                    </td>
+                    <td>Presencia profesional completa y posicionamiento en Google</td>
+                    <td>Múltiples secciones, dominio 1 año, SEO local y perfil de Google Maps</td>
                     <td>1 a 2 semanas</td>
-                    <td>Email & WhatsApp</td>
+                    <td>Email &amp; WhatsApp</td>
                   </tr>
                   <tr>
                     <td>
-                      <strong>Web App &amp; SaaS a Medida</strong>
+                      <strong>App o Sistema a Medida</strong>
                     </td>
-                    <td>Automatización de presupuestos, cobros, turnos y operativa diaria</td>
-                    <td>Cálculos con IA, generación de PDFs con logo propio, panel de clientes</td>
+                    <td>Automatizar presupuestos, turnos, clientes o procesos propios</td>
+                    <td>App web + PWA móvil, base de datos propia, PDFs con tu logo e IA</td>
                     <td>2 a 4 semanas</td>
                     <td>Asesoramiento directo</td>
                   </tr>
@@ -575,20 +672,16 @@ function Landing() {
           </div>
         </section>
 
-        <div className="neon-marquee" role="region" aria-label="Beneficios de una web profesional">
+        <div className="neon-marquee" role="region" aria-label="Soluciones digitales">
           <div className="neon-marquee-track">
             {Array.from({ length: 2 }).map((_, index) => (
               <span key={index}>
-                MÁS CONFIANZA <Zap size={13} /> MÁS CLARIDAD <Zap size={13} /> MÁS CONSULTAS{" "}
-                <Zap size={13} /> MÁS NEGOCIO <Zap size={13} />
+                PÁGINAS WEB PROFESIONALES <Zap size={13} /> APPS A MEDIDA CON IA <Zap size={13} />{" "}
+                CATÁLOGO MIS APPS <Zap size={13} /> INSTALABLES EN CELULAR Y PC <Zap size={13} />
               </span>
             ))}
           </div>
         </div>
-
-        <section id="apps" aria-label="Tienda de aplicaciones SaaS">
-          <AppsStoreSection />
-        </section>
 
         <section id="portafolio" aria-label="Casos de éxito y portafolio">
           <PortfolioSection />
@@ -636,11 +729,11 @@ function Landing() {
             <FooterBrand />
             <nav className="neon-footer-links" aria-label="Navegación del pie de página">
               <a href="#inicio">Inicio</a>
-              <a href="#servicios">Servicios</a>
-              <a href="#apps">Apps</a>
+              <a href="#servicios">Páginas Web</a>
+              <a href="#apps-medida">Apps a Medida</a>
+              <a href="#apps">Catálogo Apps</a>
               <Link to="/mis-apps">Mis Apps</Link>
               <a href="#portafolio">Portfolio</a>
-              <a href="#testimonios">Reseñas</a>
               <a href="#preguntas">Preguntas</a>
               <Link to="/privacidad">Privacidad</Link>
               <Link to="/terminos">Términos</Link>

@@ -5,11 +5,14 @@ import { SITE_URL } from "@/lib/seo-schema";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Impulsa Tu Negocio | Webs y Apps que hacen crecer negocios" },
+      {
+        title:
+          "Impulsa Tu Negocio | Creación de Páginas Web, Apps a Medida y Software Listo para Usar",
+      },
       {
         name: "description",
         content:
-          "Estudio digital de diseño y desarrollo web de alto impacto, landing pages de alta conversión, web apps y sistemas de gestión con IA a medida en Argentina.",
+          "Estudio digital en Argentina: creación de páginas web profesionales, landing pages de alta conversión, desarrollo de apps y sistemas a medida con IA, y catálogo de apps web/PWA listas para probar gratis.",
       },
       {
         name: "robots",
@@ -18,12 +21,13 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "Impulsa Tu Negocio | Webs y Apps que hacen crecer negocios",
+        content:
+          "Impulsa Tu Negocio | Creación de Páginas Web, Apps a Medida y Software Listo para Usar",
       },
       {
         property: "og:description",
         content:
-          "Sitios web, landing pages y web apps a medida para verte profesional, generar confianza y atraer más clientes.",
+          "Páginas web que atraen clientes, aplicaciones a medida para tu empresa y apps listas para probar gratis en PC y celular.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },

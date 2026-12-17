@@ -1,62 +1,98 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Check, CreditCard, ShieldCheck, Sparkles } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  ChevronDown,
+  ChevronUp,
+  Code2,
+  CreditCard,
+  LayoutGrid,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import {
+  APP_DETAILED_FEATURES,
+  APP_PREVIEWS,
+  APP_TAGLINE_OVERRIDES,
+  AppPreviewGallery,
+} from "@/components/AppPreviewGallery";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { getPortalSupabase } from "@/lib/supabase-client";
 
 const WHATSAPP_PREGUNTA =
-  "https://wa.me/5492664484918?text=Hola%20Maxi%2C%20quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20disponible%20la%20app%20de%20Instalaciones%20El%C3%A9ctricas.";
+  "https://wa.me/5492664484918?text=Hola%20Impulsa%20Tu%20Negocio%2C%20quiero%20que%20me%20avisen%20cuando%20est%C3%A9%20disponible%20esta%20nueva%20app.";
+
+const WHATSAPP_APP_MEDIDA =
+  "https://wa.me/5492664484918?text=Hola%20Impulsa%20Tu%20Negocio%2C%20quiero%20consultar%20por%20una%20App%20o%20Sistema%20a%20medida%20para%20mi%20negocio.";
 
 export function AppsStoreSection() {
   const [catalog, setCatalog] = useState<AppProduct[]>(APPS_CATALOG);
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     void fetchAppsCatalog(getPortalSupabase()).then(setCatalog);
   }, []);
 
+  const toggleExpand = (slug: string) =>
+    setExpandedCards((prev) => ({ ...prev, [slug]: !prev[slug] }));
+
   return (
     <div className="neon-container py-16 sm:py-20">
-      <div className="mb-10 max-w-3xl space-y-3">
-        <span className="neon-mono-label neon-accent-label">
-          APPS WEB PARA PC E INSTALABLES EN MÓVILES (PWA)
-        </span>
-        <h2 className="neon-section-title">
-          Sistemas listos para usar <span>desde tu PC, Android o iPhone.</span>
-        </h2>
-        <p className="neon-portfolio-intro">
-          Apps web rápidas que usás en el navegador o instalás como app nativa en tu celular. Probá
-          gratis cada app cuando elijas usarla y administrá tus suscripciones desde{" "}
-          <Link to="/mis-apps" className="text-[#d7fe3b] underline underline-offset-4">
-            Mis Apps
-          </Link>
-          .
-        </p>
-        <div className="flex flex-wrap gap-2 pt-1 text-xs text-white/80">
-          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
-            ✓ PDFs sin marca de agua
+      <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <div className="max-w-3xl space-y-3">
+          <span className="neon-mono-label neon-accent-label">
+            CATÁLOGO MIS APPS · APPS WEB PARA PC E INSTALABLES EN CELULAR (PWA)
           </span>
-          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
-            ✓ Logo propio de tu empresa
-          </span>
-          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
-            ✓ Funciones nuevas gratis
-          </span>
-          <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
-            ✓ Instalable en celular (PWA)
-          </span>
+          <h2 className="neon-section-title">
+            Apps listas para probar gratis <span>hoy mismo en PC, Android o iPhone.</span>
+          </h2>
+          <p className="neon-portfolio-intro">
+            Con <b>una sola cuenta</b> podés probar todas nuestras aplicaciones web e instalarlas en
+            tu celular como app nativa. El período de prueba gratis arranca recién cuando abrís cada
+            app por primera vez.
+          </p>
+          <div className="flex flex-wrap gap-2 pt-1 text-xs text-white/85">
+            <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+              ✓ Prueba gratis sin tarjeta
+            </span>
+            <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+              ✓ 1 sola cuenta para todas las apps
+            </span>
+            <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+              ✓ Premium: sin marca de agua + tu logo propio
+            </span>
+            <span className="rounded-full border border-[#d7fe3b]/30 bg-[#d7fe3b]/10 px-3 py-1">
+              ✓ Soporte directo por WhatsApp
+            </span>
+          </div>
         </div>
+
+        <Link
+          to="/mis-apps"
+          className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/45 bg-[#d7fe3b]/10 px-5 py-3 text-sm font-bold text-[#d7fe3b] transition hover:bg-[#d7fe3b]/20"
+        >
+          <LayoutGrid size={17} />
+          Abrir mi panel Mis Apps
+          <ArrowUpRight size={16} />
+        </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-7 lg:grid-cols-2">
         {catalog.map((app) => {
           const disponible = app.status === "available";
           const planPrincipal = app.plans[0];
           const planSecundario = app.plans[1];
+          const slides = APP_PREVIEWS[app.slug] ?? [];
+          const tagline = APP_TAGLINE_OVERRIDES[app.slug] ?? app.tagline;
+          const fullFeatures = APP_DETAILED_FEATURES[app.slug] ?? app.features;
+          const expanded = Boolean(expandedCards[app.slug]);
+          const visibleFeatures = expanded ? fullFeatures : fullFeatures.slice(0, 4);
 
           return (
             <article
               key={app.slug}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111710] p-6 shadow-xl transition-colors hover:border-[#d7fe3b]/40 sm:p-7"
+              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111710]/95 p-5 shadow-xl transition-colors hover:border-[#d7fe3b]/45 sm:p-7"
             >
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -68,27 +104,46 @@ export function AppsStoreSection() {
                     }
                   >
                     <Sparkles size={13} />
-                    {disponible ? `${app.trialDays} días gratis al registrarte` : "Próximamente"}
+                    {disponible ? `${app.trialDays} días de prueba gratis` : "Próximamente"}
                   </span>
                   <span className="font-mono text-xs text-white/50">
                     {app.appUrl.replace(/^https?:\/\//, "")}
                   </span>
                 </div>
 
+                {slides.length > 0 && <AppPreviewGallery slides={slides} appName={app.shortName} />}
+
                 <div>
                   <h3 className="text-xl font-bold text-white sm:text-2xl">{app.name}</h3>
-                  <p className="mt-1 text-sm font-medium text-[#d7fe3b]">{app.tagline}</p>
-                  <p className="mt-2.5 text-sm leading-relaxed text-white/75">{app.description}</p>
+                  <p className="mt-1 text-sm font-medium text-[#d7fe3b]">{tagline}</p>
                 </div>
 
                 <ul className="space-y-2 border-t border-white/10 pt-4 text-sm text-white/85">
-                  {app.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
+                  {visibleFeatures.map((f) => (
+                    <li key={f} className="flex items-start gap-2 leading-snug">
                       <Check size={16} className="mt-0.5 shrink-0 text-[#d7fe3b]" />
                       <span>{f}</span>
                     </li>
                   ))}
                 </ul>
+
+                {fullFeatures.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => toggleExpand(app.slug)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#d7fe3b] hover:underline"
+                  >
+                    {expanded ? (
+                      <>
+                        Ver menos <ChevronUp size={14} />
+                      </>
+                    ) : (
+                      <>
+                        Ver todas las funciones ({fullFeatures.length}) <ChevronDown size={14} />
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
 
               <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
@@ -97,7 +152,7 @@ export function AppsStoreSection() {
                     <div className="flex flex-wrap items-baseline justify-between gap-3">
                       <div>
                         <div className="text-xs uppercase tracking-wider text-white/50">
-                          {planPrincipal.label}
+                          {planPrincipal.label} (Plan Premium)
                         </div>
                         <div className="text-2xl font-extrabold text-white">
                           {formatArs(planPrincipal.priceArs)}{" "}
@@ -128,7 +183,7 @@ export function AppsStoreSection() {
                     <div className="flex flex-wrap gap-3">
                       <Link
                         to="/mis-apps"
-                        search={{ app: app.slug, mode: "signup" }}
+                        search={{ app: app.slug }}
                         className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/10 px-4 py-3 text-sm font-semibold text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/20"
                       >
                         Probar {app.trialDays} días gratis
@@ -145,7 +200,7 @@ export function AppsStoreSection() {
                     </div>
                     <div className="flex items-center gap-1.5 text-[11px] text-white/50">
                       <ShieldCheck size={13} className="text-[#d7fe3b]" />
-                      Activación automática al pagar con Mercado Pago · Cancela cuando quieras
+                      Activación instantánea con Mercado Pago · Sin débitos sorpresa
                     </div>
                   </>
                 ) : (
@@ -163,6 +218,40 @@ export function AppsStoreSection() {
             </article>
           );
         })}
+      </div>
+
+      {/* Puente directo hacia Desarrollo de Apps y Sistemas a Medida */}
+      <div className="mt-8 flex flex-col items-start justify-between gap-5 rounded-2xl border border-[#d7fe3b]/35 bg-gradient-to-r from-[#131c10] via-[#10160e] to-[#162011] p-6 sm:p-8 lg:flex-row lg:items-center">
+        <div className="max-w-2xl space-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d7fe3b]/15 px-3 py-1 text-xs font-semibold text-[#d7fe3b]">
+            <Code2 size={14} /> DESARROLLO DE APPS Y SISTEMAS A MEDIDA
+          </span>
+          <h3 className="text-xl font-extrabold text-white sm:text-2xl">
+            ¿Necesitás una app propia o un sistema exclusivo para tu rubro?
+          </h3>
+          <p className="text-sm leading-relaxed text-white/75">
+            Creamos aplicaciones web e instalables en celular (PWA) con la identidad de tu empresa:
+            calculadoras técnicas, presupuestos en PDF con tu logo, turnos, gestión de clientes,
+            stock, cobros e Inteligencia Artificial integrada.
+          </p>
+        </div>
+        <div className="flex w-full flex-wrap gap-3 lg:w-auto">
+          <a
+            href={WHATSAPP_APP_MEDIDA}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#d7fe3b] px-5 py-3 text-sm font-extrabold text-[#0b0f0a] transition hover:opacity-90 lg:flex-initial"
+          >
+            Cotizar mi App a medida
+            <ArrowUpRight size={16} />
+          </a>
+          <a
+            href="#servicios"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10 lg:flex-initial"
+          >
+            Ver Páginas Web y Servicios
+          </a>
+        </div>
       </div>
     </div>
   );
