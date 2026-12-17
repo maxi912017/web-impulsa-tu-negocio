@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 512" width="820" height="512">
+  <rect width="820" height="512" fill="#10150e"/>
+  <rect x="115" y="16" width="590" height="480" rx="8" fill="#ffffff"/>
+  <text x="140" y="44" font-family="Arial, sans-serif" font-size="14" font-weight="bold" fill="#18181b">Mi Constructora</text>
+  <text x="140" y="57" font-family="Arial, sans-serif" font-size="8.5" fill="#71717a">Gestión de obras y cómputo</text>
+  <text x="680" y="42" text-anchor="end" font-family="Arial, sans-serif" font-size="9.5" fill="#27272a">Mi Constructora</text>
+  <line x1="140" y1="68" x2="680" y2="68" stroke="#4d7c0f" stroke-width="2"/>
+
+  <text x="140" y="90" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#18181b">Cómputo de materiales — Presupuesto de obra</text>
+  <text x="140" y="106" font-family="Arial, sans-serif" font-size="9" fill="#3f3f46">Obra: Mampostería 20,8 m²</text>
+  <text x="415" y="106" font-family="Arial, sans-serif" font-size="9" fill="#3f3f46">Fecha: 15/12/2026</text>
+
+  <text x="140" y="128" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#18181b">TAREAS COMPUTADAS</text>
+  <line x1="140" y1="132" x2="680" y2="132" stroke="#4d7c0f" stroke-width="1"/>
+  <rect x="140" y="137" width="540" height="17" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="149" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Tarea</text>
+  <text x="674" y="149" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Cantidad</text>
+  <rect x="140" y="154" width="540" height="17" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="166" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Mampostería — Mamp. ladrillo cerámico 12x18x33 no portante</text>
+  <text x="674" y="166" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">20,8 m²</text>
+
+  <text x="140" y="190" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#18181b">PEDIDO DE MATERIALES</text>
+  <line x1="140" y1="194" x2="680" y2="194" stroke="#4d7c0f" stroke-width="1"/>
+  <rect x="140" y="199" width="540" height="16" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="210" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Material</text>
+  <text x="415" y="210" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Cantidad</text>
+  <text x="430" y="210" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Marca sugerida</text>
+  <rect x="140" y="215" width="540" height="15" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="226" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Cal hidráulica</text>
+  <text x="415" y="226" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">5 bolsas 25 kg</text>
+  <text x="430" y="226" font-family="Arial, sans-serif" font-size="8.5" fill="#52525b">Cacique / Hidrat</text>
+  <rect x="140" y="230" width="540" height="15" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="241" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Cemento</text>
+  <text x="415" y="241" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">1 bolsa 50 kg</text>
+  <text x="430" y="241" font-family="Arial, sans-serif" font-size="8.5" fill="#52525b">Holcim / Loma Negra</text>
+  <rect x="140" y="245" width="540" height="15" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="256" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Arena gruesa</text>
+  <text x="415" y="256" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">1 bolsón 500 kg</text>
+  <text x="430" y="256" font-family="Arial, sans-serif" font-size="8.5" fill="#52525b">A granel</text>
+  <rect x="140" y="260" width="540" height="15" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="271" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Ladrillo hueco 12x18x33</text>
+  <text x="415" y="271" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">333 u</text>
+  <text x="430" y="271" font-family="Arial, sans-serif" font-size="8.5" fill="#52525b">Chirino</text>
+
+  <text x="140" y="294" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#18181b">MANO DE OBRA</text>
+  <line x1="140" y1="298" x2="680" y2="298" stroke="#4d7c0f" stroke-width="1"/>
+  <rect x="140" y="303" width="540" height="16" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="314" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Rubro</text>
+  <text x="380" y="314" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Oficial</text>
+  <text x="470" y="314" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Ayudante</text>
+  <text x="674" y="314" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Costo</text>
+  <rect x="140" y="319" width="540" height="16" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="330" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Mampostería</text>
+  <text x="380" y="330" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">14,6 h</text>
+  <text x="470" y="330" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">12,5 h</text>
+  <text x="674" y="330" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#18181b">$ 154.020</text>
+
+  <text x="140" y="358" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#18181b">CIERRE DE PRESUPUESTO</text>
+  <line x1="140" y1="362" x2="680" y2="362" stroke="#4d7c0f" stroke-width="1"/>
+  <rect x="140" y="367" width="540" height="16" fill="#f4f4f5" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="378" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Concepto</text>
+  <text x="674" y="378" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" font-weight="bold" fill="#27272a">Importe</text>
+  <rect x="140" y="383" width="540" height="15" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="394" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Costo directo (Materiales + Mano de obra)</text>
+  <text x="674" y="394" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">$ 154.020</text>
+  <rect x="140" y="398" width="540" height="15" fill="#ffffff" stroke="#d4d4d8" stroke-width="0.6"/>
+  <text x="146" y="409" font-family="Arial, sans-serif" font-size="8.5" fill="#3f3f46">Gastos generales, Beneficio, Imprevistos e IIBB (Coef. K × 1,348)</text>
+  <text x="674" y="409" text-anchor="end" font-family="Arial, sans-serif" font-size="8.5" fill="#18181b">$ 53.640</text>
+  <rect x="140" y="413" width="540" height="20" fill="#ecfccb" stroke="#4d7c0f" stroke-width="0.8"/>
+  <text x="146" y="426" font-family="Arial, sans-serif" font-size="9.5" font-weight="bold" fill="#1a2e05">PRECIO FINAL PRESUPUESTADO</text>
+  <text x="674" y="426" text-anchor="end" font-family="Arial, sans-serif" font-size="10" font-weight="bold" fill="#1a2e05">$ 207.660</text>
+
+  <text x="140" y="482" font-family="Arial, sans-serif" font-size="8" fill="#71717a">Página 1 de 1</text>
+  <text x="680" y="482" text-anchor="end" font-family="Arial, sans-serif" font-size="8" fill="#71717a">Mi Constructora</text>
+</svg>

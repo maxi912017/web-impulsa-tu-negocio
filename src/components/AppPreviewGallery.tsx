@@ -8,7 +8,8 @@ export interface PreviewSlide {
 
 export const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
   calculadora_obras: [
-    { src: "/apps/obrapro-inicio.jpg", label: "Inicio, Agenda y Asistente por Voz" },
+    { src: "/apps/obrapro-pdf.svg", label: "PDF automático listo para WhatsApp" },
+    { src: "/apps/obrapro-inicio.jpg", label: "Inicio, Agenda y Asistente por Voz e IA" },
     { src: "/apps/obrapro-obras.png", label: "Control de Obras y Avance" },
     { src: "/apps/obrapro-caja.jpg", label: "Pagos, Jornales UOCRA y Caja" },
   ],
@@ -19,20 +20,21 @@ export const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
 };
 
 export const APP_TAGLINE_OVERRIDES: Record<string, string> = {
-  calculadora_obras: "Presupuestá más rápido, comprá exacto y controlá cada obra desde tu celular.",
+  calculadora_obras:
+    "Cómputo automático de materiales, Asistente con IA por voz y PDF profesional listo para enviar por WhatsApp.",
   esquemas_unifilares:
     "Creá esquemas unifilares claros y prolijos en minutos, sin las complicaciones de aprender programas complejos.",
 };
 
 export const APP_DETAILED_FEATURES: Record<string, string[]> = {
   calculadora_obras: [
-    "Asistente Inteligente por voz continua y texto desde la pantalla principal: pedí cálculos, presupuestos en pesos, vencimientos de hoy, pagos a empleados o cómo preparar mezclas, con IA Google Gemini incluida.",
-    "Calculá materiales exactos en minutos y armá tu lista de compra redondeada para el corralón, lista para compartir por WhatsApp.",
-    "Cargá medidas directo de tus planos o ambiente por ambiente: la app descuenta aberturas y suma todo automáticamente.",
-    "Generá presupuestos profesionales en PDF con el logo recortado a medida y los colores de tu empresa (sin marca de agua en Plan Premium).",
+    "Cómputo automático de materiales y presupuesto PDF en un clic: cargás las medidas y la app calcula bolsas, bolsones, hierros y mano de obra, generando un documento PDF profesional con tu logo listo para enviar al cliente por WhatsApp.",
+    "Asistente Inteligente con IA Google Gemini por voz continua y texto: hablale o escribile para pedir cálculos de m², presupuestos completos o solo mano de obra, crear listados y PDFs automáticos, consultar vencimientos de hoy, pagos a empleados, saldo de caja, recetas en baldes y dudas técnicas de obra.",
+    "Lista de compra redondeada para el corralón (bolsas, bolsones de 500/1.000 kg, barras de 12 m) con descuento automático de puertas y ventanas.",
     "Llevá el control real de cada obra: avance por etapa, dinero por cobrar, pagos pendientes, jornales y saldo de caja al día.",
     "Valores de referencia UOCRA por día y por hora actualizables automáticamente para calcular jornales y mano de obra al instante.",
     "Centralizá comprobantes, recibos, fotos de avance y planos PDF en la nube privada de cada proyecto + backups completos.",
+    "Probá todas las funciones completas durante tu demo gratis: sin marcas de agua ni bloqueos hasta que finalice tu período de prueba.",
     "Usala en la oficina desde la PC o en la obra desde el celular, instalable en Android y iPhone como una app nativa (PWA).",
     "Soporte técnico directo por WhatsApp y nuevas funciones incluidas gratis en tu suscripción.",
   ],
@@ -81,7 +83,7 @@ export function AppPreviewGallery({
         src={activeSlide.src}
         alt={`${appName} — ${activeSlide.label}`}
         loading="lazy"
-        className="app-preview-kenburns h-full w-full object-cover object-top transition-transform duration-700 ease-out"
+        className="app-preview-kenburns h-full w-full bg-[#0b0f0a] object-contain transition-transform duration-700 ease-out"
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 pt-8">
         <div className="flex items-center justify-between gap-2">
