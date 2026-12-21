@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
+import { notifyOwnerEvent } from "../../../lib/owner-notify";
 import { getSupabaseAdmin } from "../../../lib/supabase-client";
 
 const bodySchema = z.object({
@@ -87,7 +88,25 @@ export const Route = createFileRoute("/api/trial/activate")({
           );
         }
 
-        return Response.json(data as Record<string, unknown>);
+        const resObj = (data ?? {}) as Record<string, unknown>;
+        if (resObj["ok"] === true) {
+          const meta = (userData.user.user_metadata ?? {}) as Record<string, unknown>;
+          const userName =
+            typeof meta["full_name"] === "string"
+              ? meta["full_name"]
+              : typeof meta["name"] === "string"
+                ? meta["name"]
+                : undefined;
+          await notifyOwnerEvent({
+            kind: "demo",
+            appSlug: parsed.data.appSlug,
+            userEmail: userData.user.email ?? userData.user.id,
+            ...(userName ? { userName } : {}),
+            detail: `Activó prueba gratuita (${resObj["trial_days"] ?? "demo"} días)`,
+          });
+        }
+
+        return Response.json(resObj);
       },
     },
   },

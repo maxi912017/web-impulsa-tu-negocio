@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
+import { notifyOwnerEvent } from "../../../lib/owner-notify";
 import { getSupabaseAdmin } from "../../../lib/supabase-client";
 
 const UUID_DASHED_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -234,6 +235,23 @@ export const Route = createFileRoute("/api/mp/webhook")({
             { status: 500 },
           );
         }
+
+        const { data: userRes } = await supabaseAdmin.auth.admin.getUserById(ref.userId);
+        const u = userRes?.user;
+        const meta = (u?.user_metadata ?? {}) as Record<string, unknown>;
+        const userName =
+          typeof meta["full_name"] === "string"
+            ? meta["full_name"]
+            : typeof meta["name"] === "string"
+              ? meta["name"]
+              : undefined;
+        await notifyOwnerEvent({
+          kind: "suscripcion",
+          appSlug: ref.appSlug,
+          userEmail: u?.email ?? ref.userId,
+          ...(userName ? { userName } : {}),
+          detail: `Pago aprobado $${amount} ${currency} · +${ref.days} días (${ref.planType})`,
+        });
 
         return Response.json({ ok: true, credited: true });
       },
