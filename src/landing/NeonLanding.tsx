@@ -9,12 +9,17 @@ import {
   Mail,
   Rocket,
   Sparkles,
+  Star,
   X,
   Zap,
 } from "lucide-react";
+import { AppPreviewGallery } from "@/components/AppPreviewGallery";
+import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
+import { STAR_PRODUCT_SLUG, STORE_SHOWCASE } from "@/lib/store-showcase";
+import { getPortalSupabase } from "@/lib/supabase-client";
 import { WhatsAppFloatingButton } from "./WhatsAppFloatingButton";
 import { Button } from "@/components/ui/button";
-import { AppsStoreSection } from "./AppsStoreSection";
+import { BestSellersCarousel } from "./BestSellersCarousel";
 import { PortfolioSection } from "./PortfolioSection";
 import { TestimonialsSection } from "./TestimonialsSection";
 import { ContactForm, FAQ } from "./ContactSection";
@@ -197,20 +202,18 @@ function Header() {
       <div className="neon-container neon-header-inner">
         <HeaderBrand />
         <nav id="site-nav" className="neon-nav" aria-label="Navegación principal">
+          <Link to="/apps/$slug" params={{ slug: STAR_PRODUCT_SLUG }} className="neon-nav-highlight">
+            <span>🔥 ObraPro</span>
+            <span className="neon-nav-badge">Estrella</span>
+          </Link>
+          <a href="#apps">Tienda de Apps</a>
           <a href="#servicios">Páginas Web</a>
           <a href="#apps-medida">Apps a Medida</a>
-          <a href="#apps" className="neon-nav-highlight">
-            <span>Apps Disponibles</span>
-            <span className="neon-nav-badge">Demo gratis</span>
-          </a>
           <a id="nav-item-portafolio" href="#portafolio">
-            Portfolio
-          </a>
-          <a id="nav-item-preguntas" href="#preguntas">
-            Preguntas
+            Casos Reales
           </a>
           <Link to="/mis-apps" className="neon-nav-highlight">
-            <span>Mis Apps</span>
+            <span>Mi Cuenta / Mis Apps</span>
           </Link>
         </nav>
         <Button
@@ -236,23 +239,23 @@ function Header() {
       </div>
       {open && (
         <nav id="site-mobile-nav" className="neon-mobile-nav" aria-label="Navegación móvil">
+          <Link to="/apps/$slug" params={{ slug: STAR_PRODUCT_SLUG }} onClick={close} className="neon-mobile-highlight">
+            🔥 ObraPro <span className="neon-nav-badge">Estrella</span>
+          </Link>
+          <a href="#apps" onClick={close}>
+            Tienda de Apps
+          </a>
           <a href="#servicios" onClick={close}>
             Páginas Web
           </a>
           <a href="#apps-medida" onClick={close}>
             Apps a Medida
           </a>
-          <a href="#apps" onClick={close} className="neon-mobile-highlight">
-            Apps Disponibles <span className="neon-nav-badge">Demo gratis</span>
-          </a>
           <a href="#portafolio" onClick={close}>
-            Portfolio y Casos
-          </a>
-          <a href="#preguntas" onClick={close}>
-            Preguntas
+            Casos Reales
           </a>
           <Link to="/mis-apps" onClick={close} className="neon-mobile-highlight">
-            Panel Mis Apps
+            Mi Cuenta / Mis Apps
           </Link>
         </nav>
       )}
@@ -262,6 +265,16 @@ function Header() {
 
 function Landing() {
   const heroVideoRef = useRef<HTMLVideoElement>(null);
+  const [catalog, setCatalog] = useState<AppProduct[]>(APPS_CATALOG);
+
+  useEffect(() => {
+    void fetchAppsCatalog(getPortalSupabase()).then(setCatalog);
+  }, []);
+
+  const starApp = catalog.find((a) => a.slug === STAR_PRODUCT_SLUG) ?? APPS_CATALOG[0]!;
+  const starMeta = STORE_SHOWCASE[STAR_PRODUCT_SLUG]!;
+  const starPlanMain = starApp.plans[0];
+  const starPlanPack = starApp.plans[1];
 
   useEffect(() => {
     const video = heroVideoRef.current;
@@ -297,122 +310,153 @@ function Landing() {
       <Header />
       <main>
         <section id="inicio" className="neon-hero-section">
-          {/* Contenido principal del Hero */}
           <div className="neon-container neon-hero">
-            <div className="neon-hero-copy">
-              <div className="neon-hero-brand-headline">
-                <span className="neon-hero-brand-badge">
-                  <span className="neon-hero-brand-name">
-                    impulsa tu negocio<span className="neon-brand-dot">.dev</span>
-                  </span>
-                  <span className="neon-hero-brand-sep">·</span>
-                  <span className="neon-hero-brand-tagline">
-                    Páginas Web · Apps a Medida · Software SaaS
-                  </span>
+            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+              {/* Columna Izquierda: Oferta principal clara de la marca */}
+              <div className="neon-hero-copy space-y-5 lg:col-span-6">
+                <span className="neon-mono-label neon-accent-label block">
+                  TIENDA DE APPS PARA OFICIOS Y EMPRESAS · PÁGINAS WEB A MEDIDA
                 </span>
-              </div>
-              <div className="neon-hero-main-title">
-                <span className="neon-hero-title-brand">
-                  impulsa tu negocio<span className="neon-brand-dot">.dev</span>
-                </span>
-              </div>
-              <span className="neon-mono-label neon-hero-eyebrow">
-                CREACIÓN DE PÁGINAS WEB · APPS A MEDIDA · APPS LISTAS PARA USAR
-              </span>
-              <h1 className="neon-display">
-                Tu página web o tu app,
-                <br className="neon-hero-break" /> listas para <span>impulsar tu negocio.</span>
-              </h1>
-              <p className="neon-hero-intro">
-                Creamos páginas web profesionales que convierten visitas en clientes, desarrollamos
-                aplicaciones y sistemas a medida para tu empresa, o podés probar gratis hoy mismo
-                nuestras apps listas para PC y celular.
-              </p>
-              <div id="hero-actions" className="neon-hero-actions">
-                <a id="hero-primary-cta" className="neon-primary-button" href="#servicios">
-                  <span>Cotizar Web o App a medida</span>
-                  <ArrowUpRight size={17} />
-                </a>
-                <a
-                  href="#apps"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2.5 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold !text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15"
-                >
-                  <Sparkles size={17} />
-                  <span>Ver Apps disponibles (Demo gratis)</span>
-                </a>
-                <Link
-                  to="/mis-apps"
-                  className="inline-flex min-h-[46px] items-center gap-1.5 px-2 text-xs font-semibold !text-white/85 underline-offset-4 transition hover:!text-[#d7fe3b] hover:underline"
-                >
-                  <LayoutGrid size={15} className="text-[#d7fe3b]" />
-                  <span>Ir a mi cuenta Mis Apps</span>
-                </Link>
-              </div>
-              <div
-                className="mt-9 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-3"
-                role="group"
-                aria-label="Elegí qué necesita tu negocio"
-              >
+                <h1 className="neon-display !text-[clamp(2.2rem,4.4vw,3.9rem)] !leading-[1.06]">
+                  Apps listas para <span>presupuestar, calcular y controlar</span> tu trabajo en
+                  minutos.
+                </h1>
+                <p className="neon-hero-intro !max-w-xl">
+                  Entrá, probá gratis nuestras aplicaciones en tu celular o PC <b>sin poner tarjeta</b>,
+                  y pagá con Mercado Pago solo si te hacen ganar tiempo y plata. ¿Necesitás una
+                  página web o un sistema exclusivo? También lo desarrollamos a medida.
+                </p>
+
+                <div id="hero-actions" className="neon-hero-actions !mt-2">
+                  <Link
+                    id="hero-primary-cta"
+                    to="/apps/$slug"
+                    params={{ slug: starApp.slug }}
+                    className="neon-primary-button"
+                  >
+                    <span>Probar {starApp.shortName} Gratis Hoy</span>
+                    <ArrowUpRight size={17} />
+                  </Link>
+                  <a
+                    href="#apps"
+                    className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold !text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15"
+                  >
+                    <LayoutGrid size={16} />
+                    <span>Ver todas las Apps</span>
+                  </a>
+                </div>
+
                 <a
                   href="#servicios"
-                  className="group rounded-xl border border-white/15 bg-black/55 p-4 backdrop-blur-sm transition hover:border-[#d7fe3b]/60 hover:bg-black/75"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium !text-white/75 underline-offset-4 transition hover:!text-[#d7fe3b] hover:underline"
                 >
-                  <div className="flex items-center justify-between">
-                    <strong className="font-mono text-xs font-bold text-[#d7fe3b]">
-                      01 · PÁGINAS WEB
-                    </strong>
-                    <ArrowUpRight
-                      size={15}
-                      className="text-white/50 transition group-hover:text-[#d7fe3b]"
-                    />
-                  </div>
-                  <p className="mt-1.5 text-sm font-bold text-white">Landing pages y Sitios Web</p>
-                  <span className="mt-1 block text-xs leading-snug text-white/70">
-                    Con dominio propio incluido, SEO en Google y consultas directas a tu WhatsApp.
+                  <span>
+                    ¿Buscás una Página Web ($200.000) o una App propia a medida? Ver planes de
+                    desarrollo →
                   </span>
                 </a>
 
-                <a
-                  href="#apps-medida"
-                  className="group rounded-xl border border-white/15 bg-black/55 p-4 backdrop-blur-sm transition hover:border-[#d7fe3b]/60 hover:bg-black/75"
-                >
-                  <div className="flex items-center justify-between">
-                    <strong className="font-mono text-xs font-bold text-[#d7fe3b]">
-                      02 · APPS A MEDIDA
-                    </strong>
-                    <ArrowUpRight
-                      size={15}
-                      className="text-white/50 transition group-hover:text-[#d7fe3b]"
-                    />
-                  </div>
-                  <p className="mt-1.5 text-sm font-bold text-white">Sistemas para tu empresa</p>
-                  <span className="mt-1 block text-xs leading-snug text-white/70">
-                    Calculadoras, presupuestos PDF, turnos, clientes, stock e IA para PC y móvil.
+                <div className="flex flex-wrap gap-2 pt-2 text-xs text-white/85">
+                  <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
+                    ✓ Prueba gratis completa sin tarjeta
                   </span>
-                </a>
+                  <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
+                    ✓ 1 cuenta para todas las apps
+                  </span>
+                  <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
+                    ✓ Mercado Pago sin débitos sorpresa
+                  </span>
+                  <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
+                    ✓ Soporte WhatsApp directo
+                  </span>
+                </div>
+              </div>
 
-                <a
-                  href="#apps"
-                  className="group rounded-xl border border-[#d7fe3b]/35 bg-[#121a0e]/80 p-4 backdrop-blur-sm transition hover:border-[#d7fe3b] hover:bg-[#172312]"
-                >
-                  <div className="flex items-center justify-between">
-                    <strong className="font-mono text-xs font-bold text-[#d7fe3b]">
-                      03 · MIS APPS LISTAS
-                    </strong>
-                    <ArrowUpRight size={15} className="text-[#d7fe3b]" />
+              {/* Columna Derecha: Banner Vitrina del Producto Estrella (ObraPro) */}
+              <div className="lg:col-span-6">
+                <article className="space-y-4 rounded-2xl border border-[#d7fe3b]/55 bg-gradient-to-b from-[#162012]/95 to-[#0b0f0a]/95 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d7fe3b] px-3 py-1 text-[11px] font-extrabold text-[#070d02]">
+                      {starMeta.badge}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-white/90">
+                      <Star size={13} fill="#d7fe3b" className="text-[#d7fe3b]" />
+                      {starMeta.rating.toFixed(1)} · {starMeta.categoryLabel}
+                    </span>
                   </div>
-                  <p className="mt-1.5 text-sm font-bold text-white">Probá gratis hoy mismo</p>
-                  <span className="mt-1 block text-xs leading-snug text-white/75">
-                    ObraPro, Esquemas Unifilares y más apps instalables en celular y PC con 1 cuenta.
-                  </span>
-                </a>
+
+                  <AppPreviewGallery
+                    slides={starMeta.slides.slice(0, 5)}
+                    appName={starApp.shortName}
+                    priority
+                    showThumbnails
+                  />
+
+                  <div className="space-y-2">
+                    <h2 className="text-lg font-extrabold text-white sm:text-xl">
+                      {starApp.name}
+                    </h2>
+                    <ul className="space-y-1.5 text-xs text-white/85">
+                      {starMeta.shortBullets.map((b) => (
+                        <li key={b} className="flex items-start gap-2">
+                          <Check size={14} className="mt-0.5 shrink-0 text-[#d7fe3b]" />
+                          <span>{b}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {starPlanMain && (
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-black/45 px-3.5 py-2.5">
+                      <div>
+                        <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/55">
+                          {starPlanMain.label} · {starApp.trialDays} días gratis
+                        </span>
+                        <span className="text-xl font-extrabold text-white">
+                          {formatArs(starPlanMain.priceArs)}{" "}
+                          <span className="text-xs font-normal text-white/60">
+                            / {starPlanMain.days} días
+                          </span>
+                        </span>
+                      </div>
+                      {starPlanPack && (
+                        <div className="rounded-lg border border-[#d7fe3b]/35 bg-[#d7fe3b]/10 px-2.5 py-1 text-right text-[11px]">
+                          <span className="block font-bold text-[#d7fe3b]">
+                            {starPlanPack.badge ?? "Ahorrás 20%"}
+                          </span>
+                          <span className="text-white/90">
+                            {starPlanPack.label}: <b>{formatArs(starPlanPack.priceArs)}</b>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap gap-2.5">
+                    <Link
+                      to="/apps/$slug"
+                      params={{ slug: starApp.slug }}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b] sm:text-sm"
+                    >
+                      <span>Ver fotos reales y cómo funciona</span>
+                    </Link>
+                    <Link
+                      to="/mis-apps"
+                      search={{ app: starApp.slug, action: "trial" }}
+                      className="neon-lime-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-xs font-extrabold !text-[#070d02] transition hover:-translate-y-0.5 sm:text-sm"
+                    >
+                      <Sparkles size={15} />
+                      <span>Empezar prueba gratis</span>
+                    </Link>
+                  </div>
+                </article>
               </div>
             </div>
           </div>
         </section>
 
-        <section id="apps" aria-label="Catálogo integrado de aplicaciones Mis Apps">
-          <AppsStoreSection />
+        <section id="apps" aria-label="Carrusel de apps más vendidas y tienda online">
+          <BestSellersCarousel />
         </section>
 
         <section id="servicios" className="neon-services">

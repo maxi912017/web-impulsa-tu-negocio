@@ -1,65 +1,59 @@
 import { useEffect, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import {
+  APP_DETAILED_FEATURES,
+  APP_PREVIEWS,
+  APP_TAGLINE_OVERRIDES,
+  type PreviewSlide,
+} from "@/lib/store-showcase";
 
-export interface PreviewSlide {
-  src: string;
-  label: string;
-}
-
-export const APP_PREVIEWS: Record<string, PreviewSlide[]> = {
-  calculadora_obras: [
-    { src: "/apps/obrapro-pdf.svg", label: "PDF automático listo para WhatsApp" },
-    { src: "/apps/obrapro-inicio.jpg", label: "Inicio, Agenda y Asistente por Voz e IA" },
-    { src: "/apps/obrapro-obras.png", label: "Control de Obras y Avance" },
-    { src: "/apps/obrapro-caja.jpg", label: "Pagos, Jornales UOCRA y Caja" },
-  ],
-  esquemas_unifilares: [
-    { src: "/apps/unifilares-1.jpg", label: "Vista vertical · Esquema domiciliario" },
-    { src: "/apps/unifilares-2.jpg", label: "Vista horizontal · Tablero seccional" },
-  ],
-};
-
-export const APP_TAGLINE_OVERRIDES: Record<string, string> = {
-  calculadora_obras:
-    "Gestión integral de obras con calculadora rápida de materiales listos para pedir en el corralón, presupuestos editables en PDF y Asistente con IA.",
-  esquemas_unifilares:
-    "Terminá tus esquemas unifilares en minutos y entregá planos prolijos hoy mismo, sin pelearte con programas complejos.",
-};
-
-export const APP_DETAILED_FEATURES: Record<string, string[]> = {
-  calculadora_obras: [
-    "Calculadora rápida de materiales listos para el corralón: ingresás las medidas (o dictás por voz al Asistente IA) y obtenés bolsas, bolsones, hierros y mezcla en baldes para enviar directo al cliente por WhatsApp o PDF.",
-    "Generación real de presupuestos editables: elegís Trabajo completo (Materiales + Mano de obra) o Solo Mano de obra, ajustás los precios de cada tarea, agregás ítems manuales, cargas sociales, gastos generales, beneficio e impuestos y descargás el PDF con tu logo.",
-    "Gestión completa de obras: avance por etapa, clientes, agenda con recordatorios de vencimientos y nube privada por obra para subir planos, recibos y fotos desde el celular.",
-    "Escalas salariales UOCRA actualizadas automáticamente + control de empleados, jornales, pagos a proveedores y saldo de caja.",
-    "Probala completa y gratis hoy: sin marcas de agua ni bloqueos durante tu período de prueba (PC, Android y iPhone).",
-    "Soporte técnico directo por WhatsApp y mejoras continuas incluidas.",
-  ],
-  esquemas_unifilares: [
-    "Ahorrá horas de dibujo: armá unifilares domiciliarios y comerciales en minutos desde una pantalla simple y directa.",
-    "Simbología profesional lista para conectar: acometida, medidor, térmicas, diferenciales y circuitos sin errores.",
-    "Entregá planos impecables: exportá en PNG 300 DPI o SVG vectorial desde PC o celular (PWA).",
-    "Soporte técnico directo por WhatsApp y mejoras continuas incluidas.",
-  ],
-};
+export { APP_DETAILED_FEATURES, APP_PREVIEWS, APP_TAGLINE_OVERRIDES };
+export type { PreviewSlide };
 
 export function AppPreviewGallery({
   slides,
   appName,
+  priority = false,
+  showThumbnails = false,
+  aspectClass = "aspect-[16/10]",
 }: {
   slides: PreviewSlide[];
   appName: string;
+  priority?: boolean;
+  showThumbnails?: boolean;
+  aspectClass?: string;
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
 
   useEffect(() => {
-    if (slides.length <= 1 || paused) return;
+    if (index >= slides.length) setIndex(0);
+  }, [slides.length, index]);
+
+  useEffect(() => {
+    if (slides.length <= 1 || paused || lightboxOpen) return;
     const id = window.setInterval(() => {
       setIndex((prev) => (prev + 1) % slides.length);
     }, 4500);
     return () => window.clearInterval(id);
-  }, [slides.length, paused]);
+  }, [slides.length, paused, lightboxOpen]);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setLightboxOpen(false);
+      if (e.key === "ArrowLeft") setIndex((prev) => (prev - 1 + slides.length) % slides.length);
+      if (e.key === "ArrowRight") setIndex((prev) => (prev + 1) % slides.length);
+    };
+    window.addEventListener("keydown", onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [lightboxOpen, slides.length]);
 
   if (slides.length === 0) return null;
   const activeSlide = slides[index] ?? slides[0];
@@ -69,60 +63,177 @@ export function AppPreviewGallery({
   const goNext = () => setIndex((prev) => (prev + 1) % slides.length);
 
   return (
-    <div
-      className="group relative aspect-[16/10] w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b0f0a]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-    >
-      <img
-        key={activeSlide.src}
-        src={activeSlide.src}
-        alt={`${appName} — ${activeSlide.label}`}
-        loading="lazy"
-        className="app-preview-kenburns h-full w-full bg-[#0b0f0a] object-contain transition-transform duration-700 ease-out"
-      />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 pt-8">
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-md border border-white/15 bg-black/55 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur-sm">
-            {activeSlide.label}
-          </span>
-          {slides.length > 1 && (
-            <div className="pointer-events-auto flex items-center gap-1.5">
-              {slides.map((s, i) => (
-                <button
-                  key={s.src}
-                  type="button"
-                  aria-label={`Ver ${s.label}`}
-                  onClick={() => setIndex(i)}
-                  className={`h-1.5 rounded-full transition-all ${
-                    i === index ? "w-5 bg-[#d7fe3b]" : "w-1.5 bg-white/45 hover:bg-white/80"
-                  }`}
-                />
-              ))}
-            </div>
-          )}
+    <div className="space-y-2.5">
+      <div
+        className={`group relative ${aspectClass} w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b0f0a]`}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          aria-label={`Ampliar captura: ${activeSlide.label}`}
+          className="block h-full w-full cursor-zoom-in"
+        >
+          <img
+            key={activeSlide.src}
+            src={activeSlide.src}
+            alt={`${appName} — ${activeSlide.label}`}
+            loading={priority && index === 0 ? "eager" : "lazy"}
+            fetchPriority={priority && index === 0 ? "high" : index > 0 && priority ? "low" : undefined}
+            className="app-preview-kenburns h-full w-full bg-[#0b0f0a] object-contain transition-transform duration-700 ease-out"
+          />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setLightboxOpen(true)}
+          aria-label="Ver pantalla completa"
+          className="absolute right-2.5 top-2.5 inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/90 backdrop-blur-sm transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b]"
+        >
+          <Maximize2 size={14} />
+        </button>
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-9">
+          <div className="flex items-center justify-between gap-2">
+            <span className="truncate rounded-md border border-white/15 bg-black/60 px-2.5 py-0.5 text-[11px] font-medium text-white/95 backdrop-blur-sm">
+              {activeSlide.label}
+            </span>
+            {slides.length > 1 && (
+              <div className="pointer-events-auto flex shrink-0 items-center gap-1.5">
+                {slides.map((s, i) => (
+                  <button
+                    key={s.src}
+                    type="button"
+                    aria-label={`Ver ${s.label}`}
+                    aria-current={i === index ? "true" : undefined}
+                    onClick={() => setIndex(i)}
+                    className={`h-2 rounded-full transition-all ${
+                      i === index ? "w-5 bg-[#d7fe3b]" : "w-2 bg-white/45 hover:bg-white/80"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
         </div>
+
+        {slides.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Imagen anterior"
+              onClick={goPrev}
+              className="absolute left-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/90 backdrop-blur-sm transition hover:bg-black/85 hover:text-[#d7fe3b] sm:opacity-0 sm:group-hover:opacity-100"
+            >
+              <ChevronLeft size={16} />
+            </button>
+            <button
+              type="button"
+              aria-label="Imagen siguiente"
+              onClick={goNext}
+              className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/65 text-white/90 backdrop-blur-sm transition hover:bg-black/85 hover:text-[#d7fe3b] sm:opacity-0 sm:group-hover:opacity-100"
+            >
+              <ChevronRight size={16} />
+            </button>
+          </>
+        )}
       </div>
 
-      {slides.length > 1 && (
-        <>
-          <button
-            type="button"
-            aria-label="Imagen anterior"
-            onClick={goPrev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 p-1.5 text-white/90 opacity-85 backdrop-blur-sm transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100"
-          >
-            <ChevronLeft size={15} />
-          </button>
-          <button
-            type="button"
-            aria-label="Imagen siguiente"
-            onClick={goNext}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/60 p-1.5 text-white/90 opacity-85 backdrop-blur-sm transition hover:bg-black/80 sm:opacity-0 sm:group-hover:opacity-100"
-          >
-            <ChevronRight size={15} />
-          </button>
-        </>
+      {showThumbnails && slides.length > 1 && (
+        <div
+          className="flex gap-2 overflow-x-auto pb-1"
+          style={{ overscrollBehaviorX: "contain" }}
+          role="tablist"
+          aria-label={`Miniaturas de ${appName}`}
+        >
+          {slides.map((s, i) => (
+            <button
+              key={s.src}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              onClick={() => setIndex(i)}
+              className={`group/thumb relative h-14 w-24 shrink-0 overflow-hidden rounded-lg border transition-all ${
+                i === index
+                  ? "border-[#d7fe3b] ring-1 ring-[#d7fe3b]/60"
+                  : "border-white/15 opacity-65 hover:opacity-100"
+              }`}
+              title={s.label}
+            >
+              <img
+                src={s.src}
+                alt={s.label}
+                loading="lazy"
+                className="h-full w-full bg-[#0b0f0a] object-cover object-top"
+              />
+            </button>
+          ))}
+        </div>
+      )}
+
+      {lightboxOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Vista ampliada de ${activeSlide.label}`}
+          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/90 p-3 backdrop-blur-sm sm:p-6"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setLightboxOpen(false);
+          }}
+        >
+          <div className="relative flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#0e140c] shadow-2xl">
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+              <div className="min-w-0">
+                <p className="truncate text-sm font-bold text-white">{activeSlide.label}</p>
+                {activeSlide.caption && (
+                  <p className="truncate text-xs text-white/65">{activeSlide.caption}</p>
+                )}
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar vista ampliada"
+                onClick={() => setLightboxOpen(false)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-white hover:bg-white/15"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="relative flex min-h-0 flex-1 items-center justify-center bg-[#070a06] p-2 sm:p-4">
+              <img
+                src={activeSlide.src}
+                alt={`${appName} — ${activeSlide.label}`}
+                className="max-h-[76vh] w-auto max-w-full rounded-lg object-contain"
+              />
+              {slides.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Captura anterior"
+                    onClick={goPrev}
+                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:border-[#d7fe3b] hover:text-[#d7fe3b]"
+                  >
+                    <ChevronLeft size={20} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Captura siguiente"
+                    onClick={goNext}
+                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/75 text-white hover:border-[#d7fe3b] hover:text-[#d7fe3b]"
+                  >
+                    <ChevronRight size={20} />
+                  </button>
+                </>
+              )}
+            </div>
+            <div className="flex items-center justify-between border-t border-white/10 px-4 py-2 text-xs text-white/60">
+              <span>
+                {index + 1} de {slides.length} · {appName}
+              </span>
+              <span>Usá las flechas o Esc para cerrar</span>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

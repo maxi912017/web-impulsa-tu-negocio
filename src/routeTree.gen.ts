@@ -15,6 +15,7 @@ import { Route as MisAppsRouteImport } from './routes/mis-apps'
 import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiSendEmailRouteImport } from './routes/api/send-email'
+import { Route as AppsSlugRouteImport } from './routes/apps.$slug'
 import { Route as ApiMpCheckoutRouteImport } from './routes/api/mp/checkout'
 import { Route as ApiMpWebhookRouteImport } from './routes/api/mp/webhook'
 import { Route as ApiNotifyLoginRouteImport } from './routes/api/notify/login'
@@ -50,6 +51,11 @@ const ApiSendEmailRoute = ApiSendEmailRouteImport.update({
   path: '/api/send-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppsSlugRoute = AppsSlugRouteImport.update({
+  id: '/apps/$slug',
+  path: '/apps/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMpCheckoutRoute = ApiMpCheckoutRouteImport.update({
   id: '/api/mp/checkout',
   path: '/api/mp/checkout',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/privacidad': typeof PrivacidadRoute
   '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
+  '/apps/$slug': typeof AppsSlugRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/privacidad': typeof PrivacidadRoute
   '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
+  '/apps/$slug': typeof AppsSlugRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/privacidad': typeof PrivacidadRoute
   '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
+  '/apps/$slug': typeof AppsSlugRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/terminos'
     | '/api/send-email'
+    | '/apps/$slug'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
     | '/api/notify/login'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/terminos'
     | '/api/send-email'
+    | '/apps/$slug'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
     | '/api/notify/login'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/privacidad'
     | '/terminos'
     | '/api/send-email'
+    | '/apps/$slug'
     | '/api/mp/checkout'
     | '/api/mp/webhook'
     | '/api/notify/login'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   PrivacidadRoute: typeof PrivacidadRoute
   TerminosRoute: typeof TerminosRoute
   ApiSendEmailRoute: typeof ApiSendEmailRoute
+  AppsSlugRoute: typeof AppsSlugRoute
   ApiMpCheckoutRoute: typeof ApiMpCheckoutRoute
   ApiMpWebhookRoute: typeof ApiMpWebhookRoute
   ApiNotifyLoginRoute: typeof ApiNotifyLoginRoute
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiSendEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/apps/$slug': {
+      id: '/apps/$slug'
+      path: '/apps/$slug'
+      fullPath: '/apps/$slug'
+      preLoaderRoute: typeof AppsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mp/checkout': {
       id: '/api/mp/checkout'
       path: '/api/mp/checkout'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   PrivacidadRoute: PrivacidadRoute,
   TerminosRoute: TerminosRoute,
   ApiSendEmailRoute: ApiSendEmailRoute,
+  AppsSlugRoute: AppsSlugRoute,
   ApiMpCheckoutRoute: ApiMpCheckoutRoute,
   ApiMpWebhookRoute: ApiMpWebhookRoute,
   ApiNotifyLoginRoute: ApiNotifyLoginRoute,

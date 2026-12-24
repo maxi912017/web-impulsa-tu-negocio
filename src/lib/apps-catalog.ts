@@ -45,9 +45,9 @@ export const APPS_CATALOG: AppProduct[] = [
     name: "ObraPro · Gestión de Obras y Cómputo de Materiales",
     shortName: "ObraPro",
     tagline:
-      "Gestión integral de obras con calculadora rápida de materiales listos para pedir en el corralón y presupuestos editables en PDF",
+      "Calculadora rápida de materiales para el corralón, presupuestos editables en PDF con tu logo y Asistente por voz con IA.",
     description:
-      "App de gestión de obras cuyo fuerte es la calculadora rápida de materiales listos para enviar al cliente y pedir en el corralón. Armá presupuestos reales editables ítem por ítem (trabajo completo o solo mano de obra), controlá empleados con escala UOCRA, finanzas, recordatorios y documentos en la nube.",
+      "App integral de gestión de obras pensada para albañiles, Maestros Mayores de Obra y empresas constructoras. Dictale medidas por voz o cargalas desde tu celular, obtené la lista exacta redondeada para el corralón, armá presupuestos editables con escala UOCRA y mandá el PDF con tu logo por WhatsApp.",
     appUrl: "https://obras.impulsatunegocio.digital",
     trialDays: 3,
     status: "available",
@@ -84,7 +84,7 @@ export const APPS_CATALOG: AppProduct[] = [
     name: "Esquemas Unifilares Rápidos · AEA",
     shortName: "Unifilares",
     tagline:
-      "Creá esquemas unifilares claros y prolijos en minutos, sin las complicaciones de aprender programas complejos",
+      "Creá esquemas unifilares claros y prolijos en minutos, sin las complicaciones de aprender programas complejos.",
     description:
       "Diseñá diagramas unifilares domiciliarios y comerciales listos para entregar en alta resolución (PNG 300 DPI y SVG vectorial) desde tu PC o celular.",
     appUrl: "https://unifilares.impulsatunegocio.digital",
@@ -132,6 +132,24 @@ export const APPS_CATALOG: AppProduct[] = [
       "Armado de listas de materiales pegando notas de WhatsApp con IA",
       "Presupuestos profesionales en PDF con logo propio e índice IPC",
       "Control de obras eléctricas, viáticos y cobros pendientes",
+    ],
+    plans: [],
+  },
+  {
+    slug: "turnos_oficios",
+    name: "TurnoPro · Agenda, Señas y Clientes",
+    shortName: "TurnoPro",
+    tagline: "Turnos online con recordatorio automático por WhatsApp y cobro de señas",
+    description:
+      "Próximamente disponible: sistema simple para estudios, estética, talleres y servicios técnicos que necesitan organizar turnos, confirmar por WhatsApp y reducir ausencias con señas previas.",
+    appUrl: "https://www.impulsatunegocio.digital/mis-apps",
+    trialDays: 3,
+    status: "coming_soon",
+    features: [
+      "Link propio para que tus clientes reserven turno en segundos desde Instagram",
+      "Recordatorios automáticos para evitar ausencias y huecos en la agenda",
+      "Cobro de señas con Mercado Pago e historial por cliente",
+      "Instalable en celular y PC con 1 sola cuenta del ecosistema",
     ],
     plans: [],
   },
@@ -223,5 +241,9 @@ export async function fetchAppsCatalog(sb: SupabaseClient | null): Promise<AppPr
     )
     .order("sort_order", { ascending: true });
   if (error || !data || data.length === 0) return APPS_CATALOG;
-  return (data as DbAppCatalogRow[]).map(mapDbCatalogRow);
+
+  const dbProducts = (data as DbAppCatalogRow[]).map(mapDbCatalogRow);
+  const existingSlugs = new Set(dbProducts.map((p) => p.slug));
+  const extras = APPS_CATALOG.filter((p) => !existingSlugs.has(p.slug));
+  return [...dbProducts, ...extras];
 }
