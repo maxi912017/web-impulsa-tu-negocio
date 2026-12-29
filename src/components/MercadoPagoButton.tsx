@@ -90,17 +90,17 @@ export function MercadoPagoBadge({
 }) {
   return (
     <div
-      className={`inline-flex max-w-full flex-wrap items-center gap-2 rounded-lg border border-[#009EE3]/30 bg-[#009EE3]/10 px-2.5 py-1.5 text-[11px] font-medium text-[#e0f4ff] ${className}`}
+      className={`flex max-w-full items-center gap-2.5 rounded-lg border border-[#009EE3]/30 bg-[#009EE3]/10 px-3 py-2 text-left text-[11px] font-medium text-[#e0f4ff] ${className}`}
     >
       <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white shadow-sm">
         <MercadoPagoMark className="h-3.5 w-3.5" color="#009EE3" />
       </span>
-      <span className="leading-tight">
+      <span className="min-w-0 flex-1 leading-snug">
         <strong className="font-bold text-[#7dd3fc]">Mercado Pago</strong>
         <span className="mx-1 text-white/35">·</span>
-        <span className="text-white/80">{text.replace(/^Pago seguro con Mercado Pago\s*·\s*/i, "")}</span>
+        <span className="text-white/85">{text.replace(/^Pago seguro con Mercado Pago\s*·\s*/i, "")}</span>
       </span>
-      <ShieldCheck size={13} className="shrink-0 text-[#d7fe3b]" aria-hidden="true" />
+      <ShieldCheck size={14} className="shrink-0 text-[#d7fe3b]" aria-hidden="true" />
     </div>
   );
 }
