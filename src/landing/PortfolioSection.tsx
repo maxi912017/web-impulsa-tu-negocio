@@ -46,7 +46,7 @@ const portfolioProjects: ProjectItem[] = [
       "Presupuestos PDF con Logo Propio",
       "Viáticos en Mapa en Vivo",
       "Dólar Blue en Tiempo Real",
-      "Planillas Corpico & Cooperativas",
+      "Informes Técnicos AEA",
     ],
     metrics: [
       { label: "Clientes en CRM", value: "52" },
@@ -59,12 +59,12 @@ const portfolioProjects: ProjectItem[] = [
       "Creación de presupuestos en PDF con logos y membrete propio del emprendedor, desglose por etapas y ajuste por IPC",
       "Cálculo de movilidad y viáticos en mapa en vivo con cálculo automático de distancia y costo por kilómetro",
       "Cotizador sincronizado con el Dólar Blue en tiempo real para cotizaciones seguras",
-      "Generación y gestión de planillas técnicas y trámites ante cooperativas eléctricas (Corpico)",
+      "Generación de informes técnicos reglamentarios y documentación de obra basada en AEA 90364",
       "Panel IA Global con asistente por voz, detección de cobros pendientes y alertas de calibración de herramientas",
-      "Comandos bidireccionales por WhatsApp y Telegram para cargar gastos e ingresos directo desde el lugar de trabajo",
+      "Funciona en PC e instalable como app móvil (PWA) con nube privada por cuenta",
     ],
     whatsappMessage:
-      "Hola Maxi de Impulsa Tu Negocio, vi el SaaS de Gestión para Electricistas (Instalaciones Eléctricas Pampa) con cálculos AEA, listados con IA y presupuestos PDF con logo propio, y quiero cotizar una Web App similar para mi rubro.",
+      "Hola Maxi de Impulsa Tu Negocio, vi el SaaS de Gestión para Electricistas (ElectroPro) con cálculos AEA, listados con IA y presupuestos PDF con logo propio, y quiero cotizar una Web App similar para mi rubro.",
     accentColor: "#38bdf8",
     showcase: {
       kind: "video",

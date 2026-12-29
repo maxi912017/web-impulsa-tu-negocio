@@ -15,6 +15,7 @@ import {
   Star,
 } from "lucide-react";
 import { AppPreviewGallery } from "@/components/AppPreviewGallery";
+import { MercadoPagoBadge } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { STORE_SHOWCASE, type StoreCategory } from "@/lib/store-showcase";
 import { getPortalSupabase } from "@/lib/supabase-client";
@@ -153,8 +154,8 @@ export function BestSellersCarousel() {
           </h2>
           <p className="neon-portfolio-intro">
             Todas nuestras apps funcionan en <b>PC, Android y iPhone</b> con una sola cuenta. Hoy
-            podés activar <b>ObraPro</b> y <b>Esquemas Unifilares AEA</b> al instante, y estamos
-            sumando nuevas herramientas cada mes.
+            podés activar <b>ObraPro</b>, <b>ElectroPro (Cálculos AEA + IA)</b> y{" "}
+            <b>Esquemas Unifilares</b> al instante, y estamos sumando nuevas herramientas cada mes.
           </p>
         </div>
 
@@ -240,7 +241,7 @@ export function BestSellersCarousel() {
                 role="group"
                 aria-roledescription="slide"
                 aria-label={`${idx + 1} de ${filtered.length}: ${app.shortName}`}
-                className={`flex w-[88%] shrink-0 snap-start flex-col justify-between rounded-2xl border p-5 shadow-xl transition sm:w-[70%] lg:w-[46%] ${
+                className={`flex w-[90%] max-w-[90vw] min-w-0 shrink-0 snap-start flex-col justify-between rounded-2xl border p-4 shadow-xl transition sm:w-[70%] sm:p-5 lg:w-[46%] ${
                   isStar
                     ? "border-[#d7fe3b]/55 bg-gradient-to-b from-[#172112] to-[#0f140d]"
                     : disponible
@@ -356,11 +357,11 @@ export function BestSellersCarousel() {
                         )}
                       </div>
 
-                      <div className="flex flex-wrap gap-2.5">
+                      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                         <Link
                           to="/apps/$slug"
                           params={{ slug: app.slug }}
-                          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b]"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b]"
                         >
                           <span>Ver fotos y detalles</span>
                           <ArrowUpRight size={15} />
@@ -368,12 +369,13 @@ export function BestSellersCarousel() {
                         <Link
                           to="/mis-apps"
                           search={{ app: app.slug, action: "trial" }}
-                          className="neon-lime-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-extrabold !text-[#070d02] transition hover:-translate-y-0.5"
+                          className="neon-lime-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-extrabold !text-[#070d02] transition hover:-translate-y-0.5"
                         >
                           <CreditCard size={15} />
                           <span>Probar gratis</span>
                         </Link>
                       </div>
+                      <MercadoPagoBadge className="w-full justify-center" text="Pago seguro con Mercado Pago · Sin débitos sorpresa" />
                     </>
                   ) : (
                     <a

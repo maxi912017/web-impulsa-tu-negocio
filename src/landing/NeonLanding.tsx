@@ -14,6 +14,7 @@ import {
   Zap,
 } from "lucide-react";
 import { AppPreviewGallery } from "@/components/AppPreviewGallery";
+import { MercadoPagoMark } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { STAR_PRODUCT_SLUG, STORE_SHOWCASE } from "@/lib/store-showcase";
 import { getPortalSupabase } from "@/lib/supabase-client";
@@ -311,9 +312,9 @@ function Landing() {
       <main>
         <section id="inicio" className="neon-hero-section">
           <div className="neon-container neon-hero">
-            <div className="grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
+            <div className="grid min-w-0 items-center gap-8 lg:grid-cols-12 lg:gap-10">
               {/* Columna Izquierda: Oferta principal clara de la marca */}
-              <div className="neon-hero-copy space-y-5 lg:col-span-6">
+              <div className="neon-hero-copy min-w-0 space-y-5 lg:col-span-6">
                 <span className="neon-mono-label neon-accent-label block">
                   TIENDA DE APPS PARA OFICIOS Y EMPRESAS · PÁGINAS WEB A MEDIDA
                 </span>
@@ -327,19 +328,19 @@ function Landing() {
                   página web o un sistema exclusivo? También lo desarrollamos a medida.
                 </p>
 
-                <div id="hero-actions" className="neon-hero-actions !mt-2">
+                <div id="hero-actions" className="neon-hero-actions !mt-2 flex-col sm:flex-row">
                   <Link
                     id="hero-primary-cta"
                     to="/apps/$slug"
                     params={{ slug: starApp.slug }}
-                    className="neon-primary-button"
+                    className="neon-primary-button w-full sm:w-auto"
                   >
                     <span>Probar {starApp.shortName} Gratis Hoy</span>
                     <ArrowUpRight size={17} />
                   </Link>
                   <a
                     href="#apps"
-                    className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold !text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15"
+                    className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/55 bg-[#10180c]/90 px-6 text-[14.5px] font-bold !text-[#d7fe3b] shadow-lg backdrop-blur-sm transition hover:-translate-y-0.5 hover:border-[#d7fe3b] hover:bg-[#d7fe3b]/15 sm:w-auto"
                   >
                     <LayoutGrid size={16} />
                     <span>Ver todas las Apps</span>
@@ -363,8 +364,11 @@ function Landing() {
                   <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
                     ✓ 1 cuenta para todas las apps
                   </span>
-                  <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
-                    ✓ Mercado Pago sin débitos sorpresa
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#009EE3]/45 bg-[#009EE3]/12 px-3 py-1 backdrop-blur-sm">
+                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white">
+                      <MercadoPagoMark className="h-3 w-3" color="#009EE3" />
+                    </span>
+                    <span className="text-[#e0f4ff]">Mercado Pago sin débitos sorpresa</span>
                   </span>
                   <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
                     ✓ Soporte WhatsApp directo
@@ -373,8 +377,8 @@ function Landing() {
               </div>
 
               {/* Columna Derecha: Banner Vitrina del Producto Estrella (ObraPro) */}
-              <div className="lg:col-span-6">
-                <article className="space-y-4 rounded-2xl border border-[#d7fe3b]/55 bg-gradient-to-b from-[#162012]/95 to-[#0b0f0a]/95 p-4 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-5">
+              <div className="min-w-0 text-left lg:col-span-6">
+                <article className="min-w-0 space-y-4 rounded-2xl border border-[#d7fe3b]/55 bg-gradient-to-b from-[#162012]/95 to-[#0b0f0a]/95 p-4 text-left shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-md sm:p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 rounded-full bg-[#d7fe3b] px-3 py-1 text-[11px] font-extrabold text-[#070d02]">
                       {starMeta.badge}
@@ -432,18 +436,18 @@ function Landing() {
                     </div>
                   )}
 
-                  <div className="flex flex-wrap gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                     <Link
                       to="/apps/$slug"
                       params={{ slug: starApp.slug }}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b] sm:text-sm"
+                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-center text-xs font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b] sm:text-sm"
                     >
-                      <span>Ver fotos reales y cómo funciona</span>
+                      <span>Ver fotos reales y detalles</span>
                     </Link>
                     <Link
                       to="/mis-apps"
                       search={{ app: starApp.slug, action: "trial" }}
-                      className="neon-lime-btn inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-xs font-extrabold !text-[#070d02] transition hover:-translate-y-0.5 sm:text-sm"
+                      className="neon-lime-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-center text-xs font-extrabold !text-[#070d02] transition hover:-translate-y-0.5 sm:text-sm"
                     >
                       <Sparkles size={15} />
                       <span>Empezar prueba gratis</span>

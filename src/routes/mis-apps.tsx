@@ -23,6 +23,7 @@ import {
   APP_TAGLINE_OVERRIDES,
   AppPreviewGallery,
 } from "@/components/AppPreviewGallery";
+import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { getPortalSupabase, isPortalSupabaseConfigured } from "@/lib/supabase-client";
 import { SITE_URL } from "@/lib/seo-schema";
@@ -391,7 +392,7 @@ function MisAppsPage() {
                   <Settings2 size={13} /> Panel Admin
                 </Link>
               )}
-              <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80">
+              <span className="max-w-[200px] truncate rounded-lg border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-white/80">
                 {session.user.email}
               </span>
               <button
@@ -532,7 +533,7 @@ function MisAppsPage() {
                 return (
                   <article
                     key={app.slug}
-                    className={`flex flex-col justify-between rounded-2xl border p-5 sm:p-6 ${
+                    className={`flex min-w-0 flex-col justify-between rounded-2xl border p-4 sm:p-6 ${
                       search.app === app.slug
                         ? "border-[#d7fe3b]/60 bg-[#131a11]"
                         : "border-white/10 bg-[#111710]"
@@ -661,7 +662,7 @@ function MisAppsPage() {
 
                     {app.status === "available" && app.plans.length > 0 && (
                       <div className="mt-5 space-y-3 border-t border-white/10 pt-4">
-                        <div className="grid grid-cols-2 gap-2">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                           {app.plans.map((p) => (
                             <button
                               key={p.id}
@@ -698,26 +699,18 @@ function MisAppsPage() {
                         </div>
 
                         {chosenPlan && (
-                          <div className="space-y-1.5">
-                            <button
-                              type="button"
-                              disabled={payingSlug === app.slug}
+                          <div className="space-y-2">
+                            <MercadoPagoButton
+                              loading={payingSlug === app.slug}
                               onClick={() => void handleCheckout(app.slug, chosenPlan.id)}
-                              className="neon-lime-btn inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold !text-[#070d02] disabled:opacity-50"
-                            >
-                              {payingSlug === app.slug ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
-                              ) : (
-                                <CreditCard size={16} />
-                              )}
-                              <span>
-                                Pagar con Mercado Pago · {formatArs(chosenPlan.priceArs)}
-                              </span>
-                            </button>
-                            <p className="text-center text-[11px] text-white/50">
-                              {active ? "Suma" : "Activa"} <b>{chosenPlan.days} días</b> en tu
-                              cuenta con Mercado Pago.
-                            </p>
+                              label="Pagar con Mercado Pago"
+                              amountLabel={formatArs(chosenPlan.priceArs)}
+                            />
+                            <div className="flex flex-col items-center gap-1">
+                              <MercadoPagoBadge
+                                text={`${active ? "Suma" : "Activa"} ${chosenPlan.days} días al instante · Sin débito automático`}
+                              />
+                            </div>
                           </div>
                         )}
                       </div>

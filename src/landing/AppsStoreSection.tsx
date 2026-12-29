@@ -17,6 +17,7 @@ import {
   APP_TAGLINE_OVERRIDES,
   AppPreviewGallery,
 } from "@/components/AppPreviewGallery";
+import { MercadoPagoBadge, MercadoPagoMark } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { getPortalSupabase } from "@/lib/supabase-client";
 
@@ -92,7 +93,7 @@ export function AppsStoreSection() {
           return (
             <article
               key={app.slug}
-              className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#111710]/95 p-5 shadow-xl transition-colors hover:border-[#d7fe3b]/45 sm:p-7"
+              className="flex min-w-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#111710]/95 p-5 shadow-xl transition-colors hover:border-[#d7fe3b]/45 sm:p-7"
             >
               <div className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -180,11 +181,11 @@ export function AppsStoreSection() {
                       )}
                     </div>
 
-                    <div className="flex flex-wrap gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Link
                         to="/mis-apps"
                         search={{ app: app.slug }}
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/10 px-4 py-3 text-sm font-bold !text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/20"
+                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/10 px-4 py-3 text-sm font-bold !text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/20"
                       >
                         <span>Probar {app.trialDays} días gratis</span>
                         <ArrowUpRight size={16} />
@@ -192,16 +193,15 @@ export function AppsStoreSection() {
                       <Link
                         to="/mis-apps"
                         search={{ app: app.slug, plan: planPrincipal.id }}
-                        className="neon-lime-btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold !text-[#070d02] transition-transform hover:-translate-y-0.5"
+                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#7dd3fc]/55 bg-gradient-to-r from-[#009EE3] via-[#0092d4] to-[#007EB5] px-4 py-3 text-sm font-extrabold !text-white shadow-[0_8px_24px_rgba(0,158,227,0.32)] transition hover:-translate-y-0.5 hover:brightness-110"
                       >
-                        <CreditCard size={16} />
-                        <span>Suscribirme ahora</span>
+                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white ring-2 ring-[#d7fe3b]/55">
+                          <MercadoPagoMark className="h-3.5 w-3.5" color="#009EE3" />
+                        </span>
+                        <span>Pagar con Mercado Pago</span>
                       </Link>
                     </div>
-                    <div className="flex items-center gap-1.5 text-[11px] text-white/50">
-                      <ShieldCheck size={13} className="text-[#d7fe3b]" />
-                      Activación instantánea con Mercado Pago · Sin débitos sorpresa
-                    </div>
+                    <MercadoPagoBadge className="w-full justify-center" text="Activación instantánea · Sin débitos sorpresa" />
                   </>
                 ) : (
                   <a

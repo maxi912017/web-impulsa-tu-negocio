@@ -21,6 +21,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { AppPreviewGallery } from "@/components/AppPreviewGallery";
+import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { SITE_URL } from "@/lib/seo-schema";
 import { STORE_SHOWCASE, type PreviewDeviceType } from "@/lib/store-showcase";
@@ -395,9 +396,9 @@ function ProductDetailPage() {
 
       <main className="mx-auto max-w-6xl space-y-14 px-4 py-8 sm:px-6 sm:py-10">
         {/* Bloque principal: Galería grande + Buy Box sticky */}
-        <section className="grid gap-8 lg:grid-cols-12">
+        <section className="grid min-w-0 gap-8 lg:grid-cols-12">
           {/* Izquierda: Galería real */}
-          <div className="space-y-4 lg:col-span-7">
+          <div className="min-w-0 space-y-4 lg:col-span-7">
             <div className="flex flex-wrap items-center gap-2">
               {meta?.badge && (
                 <span
@@ -502,7 +503,7 @@ function ProductDetailPage() {
           </div>
 
           {/* Derecha: Buy Box simple y directa */}
-          <aside className="lg:col-span-5">
+          <aside className="min-w-0 lg:col-span-5">
             <div className="sticky top-20 space-y-5 rounded-2xl border border-[#d7fe3b]/40 bg-gradient-to-b from-[#151e12] to-[#0f140d] p-5 shadow-2xl sm:p-6">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-widest text-[#d7fe3b]">
@@ -618,26 +619,16 @@ function ProductDetailPage() {
                     )}
 
                     {chosenPlan && (
-                      <button
-                        type="button"
-                        disabled={paying}
-                        onClick={handleBuyClick}
-                        className={`inline-flex h-12 w-full items-center justify-center gap-2 rounded-xl text-sm font-extrabold transition disabled:opacity-60 ${
-                          active || license
-                            ? "neon-lime-btn !text-[#070d02]"
-                            : "border border-[#d7fe3b]/55 bg-[#d7fe3b]/10 text-[#d7fe3b] hover:bg-[#d7fe3b]/20"
-                        }`}
-                      >
-                        {paying ? (
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                        ) : (
-                          <CreditCard size={16} />
-                        )}
-                        <span>
-                          {active ? "Renovar" : "Comprar"} con Mercado Pago ·{" "}
-                          {formatArs(chosenPlan.priceArs)}
-                        </span>
-                      </button>
+                      <div className="space-y-2">
+                        <MercadoPagoButton
+                          loading={paying}
+                          onClick={handleBuyClick}
+                          label={active ? "Renovar con Mercado Pago" : "Pagar con Mercado Pago"}
+                          amountLabel={formatArs(chosenPlan.priceArs)}
+                          variant="primary"
+                        />
+                        <MercadoPagoBadge className="w-full justify-center" text="Activación inmediata · Sin débitos automáticos" />
+                      </div>
                     )}
                   </div>
                 </div>
@@ -702,7 +693,7 @@ function ProductDetailPage() {
         {meta?.freeVsPremium && meta.freeVsPremium.length > 0 && (
           <section className="space-y-4">
             <h2 className="text-2xl font-extrabold text-white">Prueba gratis vs. Plan Premium</h2>
-            <div className="overflow-x-auto rounded-2xl border border-white/10 bg-[#111710]">
+            <div className="w-full max-w-full min-w-0 overflow-x-auto rounded-2xl border border-white/10 bg-[#111710]">
               <table className="w-full min-w-[520px] text-left text-sm">
                 <thead className="border-b border-white/10 bg-black/40 text-xs uppercase tracking-wider text-white/60">
                   <tr>

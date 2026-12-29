@@ -63,9 +63,9 @@ export function AppPreviewGallery({
   const goNext = () => setIndex((prev) => (prev + 1) % slides.length);
 
   return (
-    <div className="space-y-2.5">
+    <div className="min-w-0 max-w-full space-y-2.5">
       <div
-        className={`group relative ${aspectClass} w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b0f0a]`}
+        className={`group relative ${aspectClass} w-full max-w-full overflow-hidden rounded-xl border border-white/10 bg-[#0b0f0a]`}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
       >
@@ -142,7 +142,7 @@ export function AppPreviewGallery({
 
       {showThumbnails && slides.length > 1 && (
         <div
-          className="flex gap-2 overflow-x-auto pb-1"
+          className="flex w-full max-w-full min-w-0 gap-2 overflow-x-auto pb-1"
           style={{ overscrollBehaviorX: "contain" }}
           role="tablist"
           aria-label={`Miniaturas de ${appName}`}
