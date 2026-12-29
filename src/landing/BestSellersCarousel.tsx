@@ -15,7 +15,7 @@ import {
   Star,
 } from "lucide-react";
 import { AppPreviewGallery } from "@/components/AppPreviewGallery";
-import { MercadoPagoBadge } from "@/components/MercadoPagoButton";
+import { MercadoPagoBadge, MercadoPagoMark } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import { STORE_SHOWCASE, type StoreCategory } from "@/lib/store-showcase";
 import { getPortalSupabase } from "@/lib/supabase-client";
@@ -361,7 +361,7 @@ export function BestSellersCarousel() {
                         <Link
                           to="/apps/$slug"
                           params={{ slug: app.slug }}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b]"
+                          className="inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-white/5 px-4 py-2.5 text-sm font-bold text-white transition hover:border-[#d7fe3b]/60 hover:text-[#d7fe3b]"
                         >
                           <span>Ver fotos y detalles</span>
                           <ArrowUpRight size={15} />
@@ -369,12 +369,22 @@ export function BestSellersCarousel() {
                         <Link
                           to="/mis-apps"
                           search={{ app: app.slug, action: "trial" }}
-                          className="neon-lime-btn inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-3 text-sm font-extrabold !text-[#070d02] transition hover:-translate-y-0.5"
+                          className="neon-lime-btn inline-flex min-h-[46px] items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-extrabold !text-[#070d02] transition hover:-translate-y-0.5"
                         >
                           <CreditCard size={15} />
                           <span>Probar gratis</span>
                         </Link>
                       </div>
+                      <Link
+                        to="/mis-apps"
+                        search={{ app: app.slug, plan: planPrincipal.id }}
+                        className="mp-official-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-extrabold transition hover:-translate-y-0.5"
+                      >
+                        <span className="inline-flex h-7 items-center justify-center rounded-md bg-[#003857]/40 px-1.5 ring-1 ring-white/25">
+                          <MercadoPagoMark className="h-4 w-6" color="#FFFFFF" />
+                        </span>
+                        <span>Pagar con Mercado Pago</span>
+                      </Link>
                       <MercadoPagoBadge className="w-full justify-center" text="Pago seguro con Mercado Pago · Sin débitos sorpresa" />
                     </>
                   ) : (

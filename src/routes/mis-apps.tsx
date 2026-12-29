@@ -640,7 +640,7 @@ function MisAppsPage() {
                           href={app.appUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-bold text-[#0b0f0a] transition-opacity hover:opacity-90"
+                          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/55 bg-[#d7fe3b]/15 px-4 py-2.5 text-sm font-bold text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/25"
                         >
                           Abrir {app.shortName} <ExternalLink size={15} />
                         </a>

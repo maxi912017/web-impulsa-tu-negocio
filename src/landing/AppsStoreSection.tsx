@@ -193,10 +193,10 @@ export function AppsStoreSection() {
                       <Link
                         to="/mis-apps"
                         search={{ app: app.slug, plan: planPrincipal.id }}
-                        className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#7dd3fc]/55 bg-gradient-to-r from-[#009EE3] via-[#0092d4] to-[#007EB5] px-4 py-3 text-sm font-extrabold !text-white shadow-[0_8px_24px_rgba(0,158,227,0.32)] transition hover:-translate-y-0.5 hover:brightness-110"
+                        className="mp-official-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold transition hover:-translate-y-0.5"
                       >
-                        <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white ring-2 ring-[#d7fe3b]/55">
-                          <MercadoPagoMark className="h-3.5 w-3.5" color="#009EE3" />
+                        <span className="inline-flex h-7 shrink-0 items-center justify-center rounded-md bg-[#003857]/40 px-1.5 ring-1 ring-white/25">
+                          <MercadoPagoMark className="h-4 w-6" color="#FFFFFF" />
                         </span>
                         <span>Pagar con Mercado Pago</span>
                       </Link>

@@ -213,3 +213,72 @@ button.neon-lime-btn:hover:not(:disabled) {
     0 6px 24px rgba(215, 254, 59, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
+
+/* Official Mercado Pago Dark-Theme Celeste/Blue Buttons */
+.mp-official-btn,
+a.mp-official-btn,
+button.mp-official-btn {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  background: linear-gradient(135deg, #00b1ea 0%, #009ee3 52%, #007eb5 100%) !important;
+  border: 1px solid rgba(125, 211, 252, 0.45) !important;
+  box-shadow:
+    0 8px 24px rgba(0, 158, 227, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  text-decoration: none !important;
+}
+
+.mp-official-btn span,
+a.mp-official-btn span,
+button.mp-official-btn span {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+.mp-official-btn svg,
+a.mp-official-btn svg,
+button.mp-official-btn svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+.mp-official-btn:hover:not(:disabled),
+a.mp-official-btn:hover,
+button.mp-official-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow:
+    0 10px 28px rgba(0, 158, 227, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.mp-official-btn-outline,
+a.mp-official-btn-outline,
+button.mp-official-btn-outline {
+  color: #f0f9ff !important;
+  -webkit-text-fill-color: #f0f9ff !important;
+  background: linear-gradient(135deg, rgba(0, 158, 227, 0.22) 0%, rgba(0, 126, 181, 0.28) 100%) !important;
+  border: 1px solid rgba(0, 177, 234, 0.6) !important;
+  box-shadow: 0 4px 16px rgba(0, 158, 227, 0.18);
+  text-decoration: none !important;
+}
+
+.mp-official-btn-outline span,
+a.mp-official-btn-outline span,
+button.mp-official-btn-outline span {
+  color: #f0f9ff !important;
+  -webkit-text-fill-color: #f0f9ff !important;
+}
+
+.mp-official-btn-outline svg,
+a.mp-official-btn-outline svg,
+button.mp-official-btn-outline svg {
+  color: #38bdf8 !important;
+  stroke: #38bdf8 !important;
+}
+
+.mp-official-btn-outline:hover:not(:disabled),
+a.mp-official-btn-outline:hover,
+button.mp-official-btn-outline:hover:not(:disabled) {
+  background: linear-gradient(135deg, #00b1ea 0%, #009ee3 52%, #007eb5 100%) !important;
+  border-color: rgba(125, 211, 252, 0.55) !important;
+}

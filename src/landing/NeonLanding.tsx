@@ -364,9 +364,9 @@ function Landing() {
                   <span className="rounded-full border border-[#d7fe3b]/25 bg-black/55 px-3 py-1 backdrop-blur-sm">
                     ✓ 1 cuenta para todas las apps
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#009EE3]/45 bg-[#009EE3]/12 px-3 py-1 backdrop-blur-sm">
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-white">
-                      <MercadoPagoMark className="h-3 w-3" color="#009EE3" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-[#009EE3]/50 bg-[#041e2e]/85 px-3 py-1 backdrop-blur-sm">
+                    <span className="inline-flex items-center justify-center rounded bg-[#009EE3] px-1 py-0.5">
+                      <MercadoPagoMark className="h-2.5 w-4" color="#FFFFFF" />
                     </span>
                     <span className="text-[#e0f4ff]">Mercado Pago sin débitos sorpresa</span>
                   </span>
