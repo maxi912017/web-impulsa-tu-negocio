@@ -60,23 +60,23 @@ export function MercadoPagoButton({
       type="button"
       disabled={disabled || loading}
       onClick={onClick}
-      className={`group relative inline-flex min-h-[50px] w-full items-center justify-center gap-2.5 overflow-hidden rounded-xl px-4 py-2.5 text-sm font-extrabold tracking-[-0.01em] transition-all duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60 ${
+      className={`group relative inline-flex min-h-[50px] w-full items-center justify-center gap-2 overflow-hidden rounded-xl px-3 py-2.5 text-[13px] font-extrabold tracking-[-0.015em] transition-all duration-200 hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-60 sm:gap-2.5 sm:px-4 sm:text-sm ${
         isOutline ? "mp-official-btn-outline" : "mp-official-btn"
       } ${className}`}
     >
       <span
-        className="inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-[#003857]/40 px-2 ring-1 ring-white/25 transition-transform duration-200 group-hover:scale-105"
+        className="inline-flex h-7 shrink-0 items-center justify-center rounded-md bg-[#003857]/40 px-1.5 ring-1 ring-white/25 transition-transform duration-200 group-hover:scale-105 sm:h-8 sm:rounded-lg sm:px-2"
         aria-hidden="true"
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin text-white" />
         ) : (
-          <MercadoPagoMark className="h-5 w-7" color="#FFFFFF" />
+          <MercadoPagoMark className="h-4 w-6 sm:h-5 sm:w-7" color="#FFFFFF" />
         )}
       </span>
-      <span className="truncate">{label}</span>
+      <span className="whitespace-nowrap">{label}</span>
       {amountLabel && (
-        <span className="shrink-0 rounded-md bg-[#02263b]/60 px-2.5 py-0.5 text-xs font-extrabold text-white ring-1 ring-white/25">
+        <span className="shrink-0 whitespace-nowrap rounded-md bg-[#02263b]/60 px-2 py-0.5 text-[11px] font-extrabold text-white ring-1 ring-white/25 sm:px-2.5 sm:text-xs">
           {amountLabel}
         </span>
       )}
