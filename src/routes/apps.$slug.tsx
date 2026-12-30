@@ -99,6 +99,12 @@ function isLicenseValid(lic: LicenseRow | null): boolean {
   return Date.parse(lic.expires_at) > Date.now();
 }
 
+const DEVELOPER_SUPERUSER_EMAILS = new Set(["maxi.91.2017@gmail.com"]);
+
+function isDeveloperEmail(email?: string | null): boolean {
+  return Boolean(email && DEVELOPER_SUPERUSER_EMAILS.has(email.trim().toLowerCase()));
+}
+
 function ProductDetailPage() {
   const { slug } = Route.useParams();
   const [catalog, setCatalog] = useState<AppProduct[]>(APPS_CATALOG);
@@ -342,7 +348,8 @@ function ProductDetailPage() {
   const allSlides = meta?.slides ?? [];
   const filteredSlides =
     deviceFilter === "all" ? allSlides : allSlides.filter((s) => s.device === deviceFilter);
-  const active = isLicenseValid(license);
+  const isDevSuper = isDeveloperEmail(session?.user?.email);
+  const active = isDevSuper || isLicenseValid(license);
   const daysLeft = license ? calcDaysLeft(license.expires_at) : null;
   const chosenPlan = app.plans.find((p) => p.id === selectedPlanId) ?? app.plans[0];
   const ahorroPesos =
@@ -527,9 +534,13 @@ function ProductDetailPage() {
                 <div className="space-y-2.5 rounded-xl border border-emerald-400/35 bg-emerald-500/10 p-4">
                   <div className="flex items-center gap-2 text-sm font-bold text-emerald-300">
                     <CalendarClock size={16} />
-                    {license?.plan_type === "trial"
-                      ? `Tu prueba gratis está activa (${daysLeft} días restantes)`
-                      : `Tu suscripción está activa (${daysLeft} días restantes)`}
+                    {isDevSuper
+                      ? "Acceso Desarrollador · Superusuario (sin vencimiento)"
+                      : license?.plan_type === "pago_unico" && license.expires_at === null
+                        ? "Tu acceso vitalicio está activo"
+                        : license?.plan_type === "trial"
+                          ? `Tu prueba gratis está activa (${daysLeft} días restantes)`
+                          : `Tu suscripción está activa (${daysLeft} días restantes)`}
                   </div>
                   <a
                     href={app.appUrl}

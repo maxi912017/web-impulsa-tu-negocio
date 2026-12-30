@@ -130,6 +130,12 @@ function isLicenseValid(lic: LicenseRow | undefined): boolean {
   return Date.parse(lic.expires_at) > Date.now();
 }
 
+const DEVELOPER_SUPERUSER_EMAILS = new Set(["maxi.91.2017@gmail.com"]);
+
+function isDeveloperEmail(email?: string | null): boolean {
+  return Boolean(email && DEVELOPER_SUPERUSER_EMAILS.has(email.trim().toLowerCase()));
+}
+
 function MisAppsPage() {
   const search = Route.useSearch();
   const [session, setSession] = useState<Session | null>(null);
@@ -651,7 +657,8 @@ function MisAppsPage() {
             <div className="grid gap-6 md:grid-cols-2">
               {catalog.map((app) => {
                 const lic = licenses.find((l) => l.app_slug === app.slug);
-                const active = isLicenseValid(lic);
+                const isDevSuper = isDeveloperEmail(session?.user?.email) || isAdmin;
+                const active = (isDevSuper && app.status === "available") || isLicenseValid(lic);
                 const daysLeft = lic ? calcDaysLeft(lic.expires_at) : null;
                 const defaultPlan = app.plans[0]?.id ?? "";
                 const chosenPlanId = selectedPlans[app.slug] ?? defaultPlan;
@@ -686,9 +693,11 @@ function MisAppsPage() {
                         ) : active ? (
                           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300">
                             <CalendarClock size={13} />
-                            {lic?.plan_type === "pago_unico" && lic.expires_at === null
-                              ? "Acceso vitalicio"
-                              : `${lic?.plan_type === "trial" ? "Prueba gratis" : "Suscripción"} · ${daysLeft} días`}
+                            {isDevSuper
+                              ? "Desarrollador · Superusuario"
+                              : lic?.plan_type === "pago_unico" && lic.expires_at === null
+                                ? "Acceso vitalicio"
+                                : `${lic?.plan_type === "trial" ? "Prueba gratis" : "Suscripción"} · ${daysLeft} días`}
                           </span>
                         ) : !session ? (
                           <span className="rounded-full bg-[#d7fe3b]/15 px-3 py-1 text-xs font-semibold text-[#d7fe3b]">
