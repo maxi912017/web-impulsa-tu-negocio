@@ -17,6 +17,7 @@ import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiSendEmailRouteImport } from './routes/api/send-email'
 import { Route as AppsSlugRouteImport } from './routes/apps.$slug'
 import { Route as ApiMpCheckoutRouteImport } from './routes/api/mp/checkout'
+import { Route as ApiMpClaimRouteImport } from './routes/api/mp/claim'
 import { Route as ApiMpWebhookRouteImport } from './routes/api/mp/webhook'
 import { Route as ApiNotifyLoginRouteImport } from './routes/api/notify/login'
 import { Route as ApiTrialActivateRouteImport } from './routes/api/trial/activate'
@@ -61,6 +62,11 @@ const ApiMpCheckoutRoute = ApiMpCheckoutRouteImport.update({
   path: '/api/mp/checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiMpClaimRoute = ApiMpClaimRouteImport.update({
+  id: '/api/mp/claim',
+  path: '/api/mp/claim',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMpWebhookRoute = ApiMpWebhookRouteImport.update({
   id: '/api/mp/webhook',
   path: '/api/mp/webhook',
@@ -86,6 +92,7 @@ export interface FileRoutesByFullPath {
   '/api/send-email': typeof ApiSendEmailRoute
   '/apps/$slug': typeof AppsSlugRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
+  '/api/mp/claim': typeof ApiMpClaimRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
   '/api/trial/activate': typeof ApiTrialActivateRoute
@@ -99,6 +106,7 @@ export interface FileRoutesByTo {
   '/api/send-email': typeof ApiSendEmailRoute
   '/apps/$slug': typeof AppsSlugRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
+  '/api/mp/claim': typeof ApiMpClaimRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
   '/api/trial/activate': typeof ApiTrialActivateRoute
@@ -113,6 +121,7 @@ export interface FileRoutesById {
   '/api/send-email': typeof ApiSendEmailRoute
   '/apps/$slug': typeof AppsSlugRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
+  '/api/mp/claim': typeof ApiMpClaimRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
   '/api/trial/activate': typeof ApiTrialActivateRoute
@@ -128,6 +137,7 @@ export interface FileRouteTypes {
     | '/api/send-email'
     | '/apps/$slug'
     | '/api/mp/checkout'
+    | '/api/mp/claim'
     | '/api/mp/webhook'
     | '/api/notify/login'
     | '/api/trial/activate'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/api/send-email'
     | '/apps/$slug'
     | '/api/mp/checkout'
+    | '/api/mp/claim'
     | '/api/mp/webhook'
     | '/api/notify/login'
     | '/api/trial/activate'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/api/send-email'
     | '/apps/$slug'
     | '/api/mp/checkout'
+    | '/api/mp/claim'
     | '/api/mp/webhook'
     | '/api/notify/login'
     | '/api/trial/activate'
@@ -168,6 +180,7 @@ export interface RootRouteChildren {
   ApiSendEmailRoute: typeof ApiSendEmailRoute
   AppsSlugRoute: typeof AppsSlugRoute
   ApiMpCheckoutRoute: typeof ApiMpCheckoutRoute
+  ApiMpClaimRoute: typeof ApiMpClaimRoute
   ApiMpWebhookRoute: typeof ApiMpWebhookRoute
   ApiNotifyLoginRoute: typeof ApiNotifyLoginRoute
   ApiTrialActivateRoute: typeof ApiTrialActivateRoute
@@ -231,6 +244,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMpCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/mp/claim': {
+      id: '/api/mp/claim'
+      path: '/api/mp/claim'
+      fullPath: '/api/mp/claim'
+      preLoaderRoute: typeof ApiMpClaimRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mp/webhook': {
       id: '/api/mp/webhook'
       path: '/api/mp/webhook'
@@ -264,6 +284,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiSendEmailRoute: ApiSendEmailRoute,
   AppsSlugRoute: AppsSlugRoute,
   ApiMpCheckoutRoute: ApiMpCheckoutRoute,
+  ApiMpClaimRoute: ApiMpClaimRoute,
   ApiMpWebhookRoute: ApiMpWebhookRoute,
   ApiNotifyLoginRoute: ApiNotifyLoginRoute,
   ApiTrialActivateRoute: ApiTrialActivateRoute,

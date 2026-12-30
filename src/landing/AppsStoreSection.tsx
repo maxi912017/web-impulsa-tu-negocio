@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import {
   ArrowUpRight,
   Check,
   ChevronDown,
   ChevronUp,
   Code2,
-  CreditCard,
   LayoutGrid,
-  ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import {
@@ -17,8 +16,9 @@ import {
   APP_TAGLINE_OVERRIDES,
   AppPreviewGallery,
 } from "@/components/AppPreviewGallery";
-import { MercadoPagoBadge, MercadoPagoMark } from "@/components/MercadoPagoButton";
+import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
+import { startDirectMpCheckout } from "@/lib/mp-direct-checkout";
 import { getPortalSupabase } from "@/lib/supabase-client";
 
 const WHATSAPP_PREGUNTA =
@@ -30,6 +30,7 @@ const WHATSAPP_APP_MEDIDA =
 export function AppsStoreSection() {
   const [catalog, setCatalog] = useState<AppProduct[]>(APPS_CATALOG);
   const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const [payingSlug, setPayingSlug] = useState<string | null>(null);
 
   useEffect(() => {
     void fetchAppsCatalog(getPortalSupabase()).then(setCatalog);
@@ -37,6 +38,22 @@ export function AppsStoreSection() {
 
   const toggleExpand = (slug: string) =>
     setExpandedCards((prev) => ({ ...prev, [slug]: !prev[slug] }));
+
+  const handleDirectMpPay = async (appSlug: string, planId: string) => {
+    setPayingSlug(appSlug);
+    try {
+      const sb = getPortalSupabase();
+      const sessionRes = sb ? await sb.auth.getSession() : null;
+      await startDirectMpCheckout({
+        appSlug,
+        planId,
+        accessToken: sessionRes?.data.session?.access_token,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al conectar con Mercado Pago.");
+      setPayingSlug(null);
+    }
+  };
 
   return (
     <div className="neon-container py-16 sm:py-20">
@@ -184,22 +201,17 @@ export function AppsStoreSection() {
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <Link
                         to="/mis-apps"
-                        search={{ app: app.slug }}
+                        search={{ app: app.slug, action: "trial" }}
                         className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#d7fe3b]/50 bg-[#d7fe3b]/10 px-4 py-3 text-sm font-bold !text-[#d7fe3b] transition-colors hover:bg-[#d7fe3b]/20"
                       >
                         <span>Probar {app.trialDays} días gratis</span>
                         <ArrowUpRight size={16} />
                       </Link>
-                      <Link
-                        to="/mis-apps"
-                        search={{ app: app.slug, plan: planPrincipal.id }}
-                        className="mp-official-btn inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-extrabold transition hover:-translate-y-0.5"
-                      >
-                        <span className="inline-flex h-7 shrink-0 items-center justify-center rounded-md bg-[#003857]/40 px-1.5 ring-1 ring-white/25">
-                          <MercadoPagoMark className="h-4 w-6" color="#FFFFFF" />
-                        </span>
-                        <span>Pagar con Mercado Pago</span>
-                      </Link>
+                      <MercadoPagoButton
+                        loading={payingSlug === app.slug}
+                        onClick={() => void handleDirectMpPay(app.slug, planPrincipal.id)}
+                        label="Pagar con Mercado Pago"
+                      />
                     </div>
                     <MercadoPagoBadge className="w-full justify-center" text="Activación instantánea · Sin débitos sorpresa" />
                   </>

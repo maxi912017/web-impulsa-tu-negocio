@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import {
   ArrowUpRight,
   ChevronLeft,
@@ -15,8 +16,9 @@ import {
   Star,
 } from "lucide-react";
 import { AppPreviewGallery } from "@/components/AppPreviewGallery";
-import { MercadoPagoBadge, MercadoPagoMark } from "@/components/MercadoPagoButton";
+import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
+import { startDirectMpCheckout } from "@/lib/mp-direct-checkout";
 import { STORE_SHOWCASE, type StoreCategory } from "@/lib/store-showcase";
 import { getPortalSupabase } from "@/lib/supabase-client";
 
@@ -60,7 +62,24 @@ export function BestSellersCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [statusMsg, setStatusMsg] = useState("");
+  const [payingSlug, setPayingSlug] = useState<string | null>(null);
   const settleTimerRef = useRef<number | null>(null);
+
+  const handleDirectMpPay = async (appSlug: string, planId: string) => {
+    setPayingSlug(appSlug);
+    try {
+      const sb = getPortalSupabase();
+      const sessionRes = sb ? await sb.auth.getSession() : null;
+      await startDirectMpCheckout({
+        appSlug,
+        planId,
+        accessToken: sessionRes?.data.session?.access_token,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Error al conectar con Mercado Pago.");
+      setPayingSlug(null);
+    }
+  };
 
   useEffect(() => {
     void fetchAppsCatalog(getPortalSupabase()).then(setCatalog);
@@ -375,16 +394,12 @@ export function BestSellersCarousel() {
                           <span>Probar gratis</span>
                         </Link>
                       </div>
-                      <Link
-                        to="/mis-apps"
-                        search={{ app: app.slug, plan: planPrincipal.id }}
-                        className="mp-official-btn inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl px-4 py-2.5 text-sm font-extrabold transition hover:-translate-y-0.5"
-                      >
-                        <span className="inline-flex h-7 items-center justify-center rounded-md bg-[#003857]/40 px-1.5 ring-1 ring-white/25">
-                          <MercadoPagoMark className="h-4 w-6" color="#FFFFFF" />
-                        </span>
-                        <span>Pagar con Mercado Pago</span>
-                      </Link>
+                      <MercadoPagoButton
+                        loading={payingSlug === app.slug}
+                        onClick={() => void handleDirectMpPay(app.slug, planPrincipal.id)}
+                        label="Pagar con Mercado Pago"
+                        amountLabel={formatArs(planPrincipal.priceArs)}
+                      />
                       <MercadoPagoBadge className="w-full justify-center" text="Pago seguro con Mercado Pago · Sin débitos sorpresa" />
                     </>
                   ) : (

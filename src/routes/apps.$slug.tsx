@@ -23,6 +23,7 @@ import {
 import { AppPreviewGallery } from "@/components/AppPreviewGallery";
 import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
+import { startDirectMpCheckout } from "@/lib/mp-direct-checkout";
 import { SITE_URL } from "@/lib/seo-schema";
 import { STORE_SHOWCASE, type PreviewDeviceType } from "@/lib/store-showcase";
 import { getPortalSupabase } from "@/lib/supabase-client";
@@ -109,7 +110,7 @@ function ProductDetailPage() {
   const [paying, setPaying] = useState(false);
 
   const [authModalOpen, setAuthModalOpen] = useState(false);
-  const [pendingAction, setPendingAction] = useState<"trial" | "buy" | null>(null);
+  const [pendingAction, setPendingAction] = useState<"trial" | null>(null);
   const [modoAuth, setModoAuth] = useState<"login" | "signup">("signup");
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
@@ -187,28 +188,20 @@ function ProductDetailPage() {
   );
 
   const runCheckout = useCallback(
-    async (activeSession: Session, planId: string) => {
+    async (planId: string) => {
       setPaying(true);
       try {
-        const res = await fetch("/api/mp/checkout", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${activeSession.access_token}`,
-          },
-          body: JSON.stringify({ appSlug: slug, planId }),
+        await startDirectMpCheckout({
+          appSlug: slug,
+          planId,
+          accessToken: session?.access_token,
         });
-        const data = (await res.json()) as { ok?: boolean; initPoint?: string; error?: string };
-        if (!res.ok || !data.ok || !data.initPoint) {
-          throw new Error(data.error || "No se pudo iniciar el pago.");
-        }
-        window.location.href = data.initPoint;
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Error al conectar con Mercado Pago.");
         setPaying(false);
       }
     },
-    [slug],
+    [slug, session?.access_token],
   );
 
   useEffect(() => {
@@ -227,12 +220,10 @@ function ProductDetailPage() {
         try {
           const raw = window.localStorage.getItem(PENDING_INTENT_KEY);
           if (raw) {
-            const parsed = JSON.parse(raw) as { slug?: string; action?: "trial" | "buy"; planId?: string };
+            const parsed = JSON.parse(raw) as { slug?: string; action?: "trial" };
             window.localStorage.removeItem(PENDING_INTENT_KEY);
             if (parsed.slug === slug && parsed.action === "trial") {
               void runActivateTrial(nextSession);
-            } else if (parsed.slug === slug && parsed.action === "buy" && parsed.planId) {
-              void runCheckout(nextSession, parsed.planId);
             }
           }
         } catch {
@@ -241,7 +232,16 @@ function ProductDetailPage() {
       }
     });
     return () => listener.subscription.unsubscribe();
-  }, [slug, loadLicense, runActivateTrial, runCheckout]);
+  }, [slug, loadLicense, runActivateTrial]);
+
+  useEffect(() => {
+    if (!authModalOpen) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") setAuthModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [authModalOpen]);
 
   const handleTrialClick = () => {
     if (!session) {
@@ -256,13 +256,7 @@ function ProductDetailPage() {
   const handleBuyClick = () => {
     const planId = selectedPlanId || app?.plans[0]?.id;
     if (!planId) return;
-    if (!session) {
-      setPendingAction("buy");
-      setModoAuth("login");
-      setAuthModalOpen(true);
-      return;
-    }
-    void runCheckout(session, planId);
+    void runCheckout(planId);
   };
 
   const handleGoogleAuth = async () => {
@@ -791,12 +785,16 @@ function ProductDetailPage() {
         )}
       </main>
 
-      {/* Modal Auth rápido */}
+      {/* Modal Auth exclusivo para prueba gratis */}
       {authModalOpen && !session && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="product-trial-auth-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAuthModalOpen(false);
+          }}
         >
           <div className="relative w-full max-w-md space-y-4 rounded-2xl border border-white/15 bg-[#111710] p-6 shadow-2xl">
             <button
@@ -807,14 +805,12 @@ function ProductDetailPage() {
               Cerrar
             </button>
             <div className="pr-12">
-              <h2 className="text-lg font-bold text-white">
-                {pendingAction === "trial"
-                  ? `Activá tus ${app.trialDays} días gratis en ${app.shortName}`
-                  : `Último paso para suscribirte a ${app.shortName}`}
+              <h2 id="product-trial-auth-title" className="text-lg font-bold text-white">
+                Activá tus {app.trialDays} días gratis en {app.shortName}
               </h2>
               <p className="mt-1 text-xs text-white/70">
-                Ingresá con Google o tu correo. <b className="text-[#d7fe3b]">Una sola cuenta</b>{" "}
-                sirve para todas nuestras apps.
+                Ingresá con Google o tu correo para iniciar tu prueba gratuita.{" "}
+                <b className="text-[#d7fe3b]">Una sola cuenta</b> sirve para todas nuestras apps.
               </p>
             </div>
 

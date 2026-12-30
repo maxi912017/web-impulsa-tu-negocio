@@ -1,19 +1,15 @@
 import crypto from "node:crypto";
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  creditUserForGuestIntent,
+  extractMpPayerEmail,
+  findExistingProfileByEmail,
+  normalizeUuid,
+  parseGuestExternalReference,
+  type GuestPaymentIntentRow,
+} from "../../../lib/mp-guest-claim";
 import { notifyOwnerEvent } from "../../../lib/owner-notify";
 import { getSupabaseAdmin } from "../../../lib/supabase-client";
-
-const UUID_DASHED_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const UUID_COMPACT_RE = /^[0-9a-f]{32}$/i;
-
-function normalizeUuid(raw: string): string | null {
-  if (UUID_DASHED_RE.test(raw)) return raw.toLowerCase();
-  if (UUID_COMPACT_RE.test(raw)) {
-    const s = raw.toLowerCase();
-    return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
-  }
-  return null;
-}
 
 function verifyMpSignature({
   secret,
@@ -189,6 +185,75 @@ export const Route = createFileRoute("/api/mp/webhook")({
           externalReference = payment.external_reference;
         }
 
+        const supabaseAdmin = getSupabaseAdmin();
+
+        // Caso A: Pago directo sin inicio de sesión previo (`g-<claim_uuid>`)
+        const guestClaimId = parseGuestExternalReference(externalReference);
+        if (guestClaimId) {
+          const { data: intentRow } = await supabaseAdmin
+            .from("guest_payment_intents")
+            .select("*")
+            .eq("id", guestClaimId)
+            .maybeSingle();
+
+          if (!intentRow) {
+            console.error("[MP Webhook Guest] Claim inexistente:", guestClaimId);
+            return Response.json({ ok: false, error: "Claim inexistente." }, { status: 404 });
+          }
+
+          const intent = intentRow as GuestPaymentIntentRow;
+          if (intent.status === "claimed" || intent.claimed_by) {
+            return Response.json({ ok: true, duplicate: true });
+          }
+
+          const payerEmail = extractMpPayerEmail(rawPayload);
+          const existingProfile = await findExistingProfileByEmail(supabaseAdmin, payerEmail);
+
+          if (existingProfile) {
+            const creditRes = await creditUserForGuestIntent({
+              supabaseAdmin,
+              intent,
+              userId: existingProfile.id,
+              userEmail: existingProfile.email,
+              userName: existingProfile.nombre,
+              mpPaymentId: recordId,
+              amountOverride: amount,
+              currencyOverride: currency,
+              rawPayload,
+            });
+            if (!creditRes.ok) {
+              return Response.json(
+                { ok: false, error: creditRes.error || "Error acreditando pago directo." },
+                { status: 500 },
+              );
+            }
+            return Response.json({ ok: true, credited: true, autoMatchedByEmail: true });
+          }
+
+          await supabaseAdmin
+            .from("guest_payment_intents")
+            .update({
+              status: "approved",
+              mp_payment_id: recordId,
+              ...(payerEmail ? { payer_email: payerEmail } : {}),
+              ...(amount > 0 ? { amount } : {}),
+              currency,
+              raw_payload: rawPayload,
+            })
+            .eq("id", intent.id)
+            .is("claimed_by", null);
+
+          await notifyOwnerEvent({
+            kind: "suscripcion",
+            appSlug: intent.app_slug,
+            userEmail: payerEmail || `Pago directo (${intent.id.slice(0, 8)})`,
+            detail: `Pago directo aprobado $${amount || intent.amount} ${currency} · +${intent.days} días (listo para vincular al iniciar sesión)`,
+          });
+
+          return Response.json({ ok: true, approvedPendingClaim: true });
+        }
+
+        // Caso B: Pago con sesión iniciada
         const ref = parseExternalReference(externalReference);
         if (!ref) {
           console.error("[MP Webhook] external_reference inválida:", externalReference);
@@ -198,7 +263,6 @@ export const Route = createFileRoute("/api/mp/webhook")({
           );
         }
 
-        const supabaseAdmin = getSupabaseAdmin();
         const { error: insertErr } = await supabaseAdmin.from("payments").insert({
           user_id: ref.userId,
           app_slug: ref.appSlug,

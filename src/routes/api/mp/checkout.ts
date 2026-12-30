@@ -9,6 +9,92 @@ const checkoutSchema = z.object({
   planId: z.string().trim().min(1).max(64),
 });
 
+interface MpPreferenceResponse {
+  id?: string;
+  init_point?: string;
+  sandbox_init_point?: string;
+  message?: string;
+  cause?: Array<{ code?: string; description?: string }>;
+}
+
+async function createMpCheckoutPreference({
+  mpAccessToken,
+  title,
+  itemId,
+  priceArs,
+  externalReference,
+  siteUrl,
+  successUrl,
+  pendingUrl,
+  failureUrl,
+  payerEmail,
+}: {
+  mpAccessToken: string;
+  title: string;
+  itemId: string;
+  priceArs: number;
+  externalReference: string;
+  siteUrl: string;
+  successUrl: string;
+  pendingUrl: string;
+  failureUrl: string;
+  payerEmail?: string | undefined;
+}): Promise<{ ok: true; id: string; initPoint: string } | { ok: false; error: string }> {
+  const prefRes = await fetch("https://api.mercadopago.com/checkout/preferences", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${mpAccessToken}`,
+      "X-Idempotency-Key": crypto.randomUUID(),
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      items: [
+        {
+          id: itemId,
+          title,
+          quantity: 1,
+          currency_id: "ARS",
+          unit_price: Number(priceArs.toFixed(2)),
+        },
+      ],
+      ...(payerEmail ? { payer: { email: payerEmail } } : {}),
+      external_reference: externalReference,
+      notification_url: `${siteUrl}/api/mp/webhook`,
+      back_urls: {
+        success: successUrl,
+        pending: pendingUrl,
+        failure: failureUrl,
+      },
+      auto_return: "approved",
+      statement_descriptor: "IMPULSA NEGOCIO",
+    }),
+  });
+
+  const prefData = (await prefRes.json().catch(() => ({}))) as MpPreferenceResponse;
+  const initPoint = mpAccessToken.startsWith("TEST-")
+    ? (prefData.sandbox_init_point ?? prefData.init_point)
+    : (prefData.init_point ?? prefData.sandbox_init_point);
+
+  if (!prefRes.ok || !initPoint) {
+    console.error(
+      "[MP Checkout Preferences] Error creando preferencia:",
+      prefRes.status,
+      JSON.stringify(prefData),
+    );
+    const causeMsg = prefData.cause?.[0]?.description;
+    return {
+      ok: false,
+      error: causeMsg || prefData.message || "No se pudo iniciar el checkout en Mercado Pago.",
+    };
+  }
+
+  return {
+    ok: true,
+    id: String(prefData.id ?? ""),
+    initPoint,
+  };
+}
+
 export const Route = createFileRoute("/api/mp/checkout")({
   server: {
     handlers: {
@@ -17,12 +103,6 @@ export const Route = createFileRoute("/api/mp/checkout")({
         const token = authHeader.toLowerCase().startsWith("bearer ")
           ? authHeader.slice(7).trim()
           : "";
-        if (!token) {
-          return Response.json(
-            { ok: false, error: "Iniciá sesión para continuar con el pago." },
-            { status: 401 },
-          );
-        }
 
         let body: unknown;
         try {
@@ -98,85 +178,163 @@ export const Route = createFileRoute("/api/mp/checkout")({
           );
         }
 
-        const { data: userData, error: userErr } = await supabaseAdmin.auth.getUser(token);
-        if (userErr || !userData?.user) {
-          return Response.json(
-            { ok: false, error: "Sesión inválida o expirada. Volvé a ingresar." },
-            { status: 401 },
-          );
+        // Sesión opcional: si hay token válido vinculamos directo al user_id;
+        // si el comprador aún no inició sesión, va directo a Mercado Pago sin modal de login.
+        let authenticatedUser: { id: string; email?: string | undefined } | null = null;
+        if (token) {
+          const { data: userData } = await supabaseAdmin.auth.getUser(token);
+          if (userData?.user) {
+            authenticatedUser = {
+              id: userData.user.id,
+              email: userData.user.email,
+            };
+          }
         }
 
-        const user = userData.user;
         const { app, plan } = resolved;
         const reqOrigin = new URL(request.url).origin;
         const siteUrl = (process.env["PUBLIC_SITE_URL"]?.trim() || reqOrigin).replace(/\/$/, "");
-        // Máximo 64 chars en Orders API y solo [a-zA-Z0-9_-] (sin "|"):
-        // UUID compacto (32 hex) - app_slug - días - tipo ("m"|"u")
-        const externalReference = `${user.id.replace(/-/g, "")}-${app.slug}-${plan.days}-${plan.planType === "pago_unico" ? "u" : "m"}`;
-        const amountStr = plan.priceArs.toFixed(2);
+        const itemTitle = `${app.shortName} - ${plan.label}`;
+        const itemId = `${app.slug}_${plan.id}`;
 
-        const mpResponse = await fetch("https://api.mercadopago.com/v1/orders", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${mpAccessToken}`,
-            "X-Idempotency-Key": crypto.randomUUID(),
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            type: "online",
-            processing_mode: "manual",
-            total_amount: amountStr,
-            external_reference: externalReference,
-            ...(user.email ? { payer: { email: user.email } } : {}),
-            items: [
-              {
-                title: `${app.shortName} - ${plan.label}`,
-                quantity: 1,
-                unit_price: amountStr,
-              },
-            ],
-            config: {
-              online: {
-                success_url: `${siteUrl}/mis-apps?payment=success&app=${encodeURIComponent(app.slug)}`,
-                pending_url: `${siteUrl}/mis-apps?payment=pending&app=${encodeURIComponent(app.slug)}`,
-                failure_url: `${siteUrl}/mis-apps?payment=failure&app=${encodeURIComponent(app.slug)}`,
-                auto_return: "approved",
-              },
+        // Flujo 1: Usuario con sesión iniciada
+        if (authenticatedUser?.email) {
+          const externalReference = `${authenticatedUser.id.replace(/-/g, "")}-${app.slug}-${plan.days}-${plan.planType === "pago_unico" ? "u" : "m"}`;
+          const amountStr = plan.priceArs.toFixed(2);
+          const successUrl = `${siteUrl}/mis-apps?payment=success&app=${encodeURIComponent(app.slug)}`;
+          const pendingUrl = `${siteUrl}/mis-apps?payment=pending&app=${encodeURIComponent(app.slug)}`;
+          const failureUrl = `${siteUrl}/mis-apps?payment=failure&app=${encodeURIComponent(app.slug)}`;
+
+          const mpResponse = await fetch("https://api.mercadopago.com/v1/orders", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${mpAccessToken}`,
+              "X-Idempotency-Key": crypto.randomUUID(),
+              "Content-Type": "application/json",
             },
-          }),
+            body: JSON.stringify({
+              type: "online",
+              processing_mode: "manual",
+              total_amount: amountStr,
+              external_reference: externalReference,
+              payer: { email: authenticatedUser.email },
+              items: [
+                {
+                  title: itemTitle,
+                  quantity: 1,
+                  unit_price: amountStr,
+                },
+              ],
+              config: {
+                online: {
+                  success_url: successUrl,
+                  pending_url: pendingUrl,
+                  failure_url: failureUrl,
+                  auto_return: "approved",
+                },
+              },
+            }),
+          });
+
+          const mpData = (await mpResponse.json().catch(() => ({}))) as {
+            id?: string;
+            checkout_url?: string;
+            init_point?: string;
+            message?: string;
+            errors?: Array<{ message?: string; details?: string[] }>;
+          };
+
+          const checkoutUrl = mpData.checkout_url ?? mpData.init_point;
+          if (mpResponse.ok && checkoutUrl) {
+            return Response.json({
+              ok: true,
+              id: mpData.id,
+              initPoint: checkoutUrl,
+              mode: "authenticated",
+            });
+          }
+
+          // Fallback automático a Checkout Pro Preferences si Orders API rechaza algún campo
+          const prefFallback = await createMpCheckoutPreference({
+            mpAccessToken,
+            title: itemTitle,
+            itemId,
+            priceArs: plan.priceArs,
+            externalReference,
+            siteUrl,
+            successUrl,
+            pendingUrl,
+            failureUrl,
+            payerEmail: authenticatedUser.email,
+          });
+          if (!prefFallback.ok) {
+            return Response.json({ ok: false, error: prefFallback.error }, { status: 400 });
+          }
+          return Response.json({
+            ok: true,
+            id: prefFallback.id,
+            initPoint: prefFallback.initPoint,
+            mode: "authenticated",
+          });
+        }
+
+        // Flujo 2: Pago directo sin iniciar sesión (Guest Checkout directo a Mercado Pago)
+        const { data: intentRow, error: intentErr } = await supabaseAdmin
+          .from("guest_payment_intents")
+          .insert({
+            app_slug: app.slug,
+            plan_id: plan.id,
+            days: plan.days,
+            plan_type: plan.planType,
+            amount: plan.priceArs,
+            currency: "ARS",
+            status: "pending",
+          })
+          .select("id")
+          .single();
+
+        if (intentErr || !intentRow?.id) {
+          console.error("[MP Guest Checkout] Error creando intent:", intentErr);
+          return Response.json(
+            { ok: false, error: "No se pudo preparar la orden de pago directo." },
+            { status: 500 },
+          );
+        }
+
+        const claimId = String(intentRow.id);
+        const externalReference = `g-${claimId.replace(/-/g, "")}`;
+        const qs = `app=${encodeURIComponent(app.slug)}&claim=${encodeURIComponent(claimId)}`;
+
+        const prefResult = await createMpCheckoutPreference({
+          mpAccessToken,
+          title: itemTitle,
+          itemId,
+          priceArs: plan.priceArs,
+          externalReference,
+          siteUrl,
+          successUrl: `${siteUrl}/mis-apps?payment=success&${qs}`,
+          pendingUrl: `${siteUrl}/mis-apps?payment=pending&${qs}`,
+          failureUrl: `${siteUrl}/mis-apps?payment=failure&${qs}`,
         });
 
-        const mpData = (await mpResponse.json().catch(() => ({}))) as {
-          id?: string;
-          checkout_url?: string;
-          init_point?: string;
-          message?: string;
-          errors?: Array<{ message?: string; details?: string[] }>;
-        };
+        if (!prefResult.ok) {
+          await supabaseAdmin.from("guest_payment_intents").delete().eq("id", claimId);
+          return Response.json({ ok: false, error: prefResult.error }, { status: 400 });
+        }
 
-        const checkoutUrl = mpData.checkout_url ?? mpData.init_point;
-        if (!mpResponse.ok || !checkoutUrl) {
-          console.error(
-            "[MP Checkout Orders] Error creando orden:",
-            mpResponse.status,
-            JSON.stringify(mpData),
-          );
-          const firstErr = mpData.errors?.[0];
-          const detailStr =
-            firstErr?.details && firstErr.details.length > 0
-              ? ` (${firstErr.details.join("; ")})`
-              : "";
-          const apiErr = firstErr?.message ? `${firstErr.message}${detailStr}` : mpData.message;
-          return Response.json(
-            { ok: false, error: apiErr || "No se pudo iniciar el checkout en Mercado Pago." },
-            { status: 400 },
-          );
+        if (prefResult.id) {
+          await supabaseAdmin
+            .from("guest_payment_intents")
+            .update({ mp_preference_id: prefResult.id })
+            .eq("id", claimId);
         }
 
         return Response.json({
           ok: true,
-          id: mpData.id,
-          initPoint: checkoutUrl,
+          id: prefResult.id,
+          initPoint: prefResult.initPoint,
+          claimId,
+          mode: "guest",
         });
       },
     },

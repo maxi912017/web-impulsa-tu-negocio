@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import {
@@ -9,7 +9,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronUp,
-  CreditCard,
   ExternalLink,
   Loader2,
   LogOut,
@@ -25,6 +24,12 @@ import {
 } from "@/components/AppPreviewGallery";
 import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
+import {
+  clearStoredMpClaimId,
+  getStoredMpClaimId,
+  setStoredMpClaimId,
+  startDirectMpCheckout,
+} from "@/lib/mp-direct-checkout";
 import { getPortalSupabase, isPortalSupabaseConfigured } from "@/lib/supabase-client";
 import { SITE_URL } from "@/lib/seo-schema";
 
@@ -35,6 +40,9 @@ interface SearchParams {
   action?: "trial" | "buy";
   renew?: string;
   payment?: string;
+  claim?: string;
+  payment_id?: string;
+  collection_id?: string;
 }
 
 interface LicenseRow {
@@ -62,6 +70,13 @@ export const Route = createFileRoute("/mis-apps")({
     ...(s["action"] === "trial" || s["action"] === "buy" ? { action: s["action"] } : {}),
     ...(typeof s["renew"] === "string" && s["renew"] ? { renew: s["renew"] } : {}),
     ...(typeof s["payment"] === "string" && s["payment"] ? { payment: s["payment"] } : {}),
+    ...(typeof s["claim"] === "string" && s["claim"] ? { claim: s["claim"] } : {}),
+    ...(typeof s["payment_id"] === "string" && s["payment_id"]
+      ? { payment_id: s["payment_id"] }
+      : {}),
+    ...(typeof s["collection_id"] === "string" && s["collection_id"]
+      ? { collection_id: s["collection_id"] }
+      : {}),
   }),
   head: () => ({
     meta: [
@@ -140,6 +155,15 @@ function MisAppsPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submittingAuth, setSubmittingAuth] = useState(false);
+  const [claimingPayment, setClaimingPayment] = useState(false);
+  const claimedUserKeyRef = useRef<string | null>(null);
+  const autoBuyTriggeredRef = useRef(false);
+
+  useEffect(() => {
+    if (search.claim) {
+      setStoredMpClaimId(search.claim);
+    }
+  }, [search.claim]);
 
   const loadAccountData = useCallback(async (activeSession: Session | null) => {
     const sb = getPortalSupabase();
@@ -174,6 +198,50 @@ function MisAppsPage() {
     }
   }, []);
 
+  const claimPendingGuestPayments = useCallback(
+    async (activeSession: Session | null) => {
+      if (!activeSession?.access_token) return;
+      const claimId = search.claim || getStoredMpClaimId() || undefined;
+      const paymentId = search.payment_id || search.collection_id || undefined;
+      const runKey = `${activeSession.user.id}:${claimId ?? "email"}:${paymentId ?? ""}`;
+      if (claimedUserKeyRef.current === runKey) return;
+      claimedUserKeyRef.current = runKey;
+
+      setClaimingPayment(true);
+      try {
+        const res = await fetch("/api/mp/claim", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${activeSession.access_token}`,
+          },
+          body: JSON.stringify({
+            ...(claimId ? { claimId } : {}),
+            ...(paymentId ? { paymentId } : {}),
+          }),
+        });
+        const data = (await res.json().catch(() => ({}))) as {
+          ok?: boolean;
+          claimedCount?: number;
+          pendingVerification?: boolean;
+        };
+        if (res.ok && data.ok && (data.claimedCount ?? 0) > 0) {
+          clearStoredMpClaimId();
+          toast.success("¡Pago acreditado! Tu suscripción ya está activa en tu cuenta.");
+          await loadAccountData(activeSession);
+        } else if (data.pendingVerification) {
+          // Permitir reintentar manualmente con el botón "Verificar licencia ahora"
+          claimedUserKeyRef.current = null;
+        }
+      } catch {
+        claimedUserKeyRef.current = null;
+      } finally {
+        setClaimingPayment(false);
+      }
+    },
+    [search.claim, search.payment_id, search.collection_id, loadAccountData],
+  );
+
   useEffect(() => {
     const sb = getPortalSupabase();
     if (!sb) {
@@ -185,6 +253,9 @@ function MisAppsPage() {
       setSession(data.session);
       setLoadingAuth(false);
       void loadAccountData(data.session);
+      if (data.session) {
+        void claimPendingGuestPayments(data.session);
+      }
     });
     const { data: listener } = sb.auth.onAuthStateChange((_ev, nextSession) => {
       setSession(nextSession);
@@ -192,20 +263,42 @@ function MisAppsPage() {
       if (nextSession) {
         setAuthModalOpen(false);
         setAuthReasonApp(null);
+        void claimPendingGuestPayments(nextSession);
       }
       void loadAccountData(nextSession);
     });
     return () => listener.subscription.unsubscribe();
-  }, [loadAccountData]);
+  }, [loadAccountData, claimPendingGuestPayments]);
 
   useEffect(() => {
-    if (!loadingAuth && !session && search.app && (search.action === "trial" || search.action === "buy")) {
+    if (!authModalOpen) return;
+    const onKeyDown = (ev: KeyboardEvent) => {
+      if (ev.key === "Escape") {
+        setAuthModalOpen(false);
+        setAuthReasonApp(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [authModalOpen]);
+
+  // El modal de inicio de sesión se abre SOLO para activar prueba gratis (`action === "trial"`), NUNCA para pagar
+  useEffect(() => {
+    if (!loadingAuth && !session && search.app && search.action === "trial") {
       const target = catalog.find((a) => a.slug === search.app);
       setAuthReasonApp(target?.shortName ?? null);
-      setModoAuth(search.action === "trial" ? "signup" : "login");
+      setModoAuth("signup");
       setAuthModalOpen(true);
     }
   }, [loadingAuth, session, search.app, search.action, catalog]);
+
+  const getPostAuthRedirectUrl = () => {
+    if (typeof window === "undefined") return "/mis-apps";
+    if (search.payment === "success" || search.claim) {
+      return window.location.href;
+    }
+    return `${window.location.origin}/mis-apps`;
+  };
 
   const handleGoogle = async () => {
     const sb = getPortalSupabase();
@@ -214,7 +307,7 @@ function MisAppsPage() {
     const { error } = await sb.auth.signInWithOAuth({
       provider: "google",
       options: {
-        redirectTo: `${window.location.origin}/mis-apps`,
+        redirectTo: getPostAuthRedirectUrl(),
       },
     });
     if (error) {
@@ -239,7 +332,7 @@ function MisAppsPage() {
           password,
           options: {
             data: { nombre: nombre.trim() || email.split("@")[0] },
-            emailRedirectTo: `${window.location.origin}/mis-apps`,
+            emailRedirectTo: getPostAuthRedirectUrl(),
           },
         });
         if (error) throw error;
@@ -283,38 +376,34 @@ function MisAppsPage() {
     setAuthModalOpen(true);
   };
 
-  const handleCheckout = async (appSlug: string, planId: string) => {
-    if (!session?.access_token) {
-      const appObj = catalog.find((a) => a.slug === appSlug);
-      openAuthFor(appObj?.shortName ?? null, "login");
-      return;
-    }
-    setPayingSlug(appSlug);
-    try {
-      const res = await fetch("/api/mp/checkout", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({ appSlug, planId }),
-      });
-      const rawText = await res.text();
-      let json: { ok?: boolean; initPoint?: string; error?: string } = {};
+  const handleCheckout = useCallback(
+    async (appSlug: string, planId: string) => {
+      setPayingSlug(appSlug);
       try {
-        json = JSON.parse(rawText) as { ok?: boolean; initPoint?: string; error?: string };
-      } catch {
-        throw new Error(`El servidor respondió un error inesperado (HTTP ${res.status}).`);
+        await startDirectMpCheckout({
+          appSlug,
+          planId,
+          accessToken: session?.access_token,
+        });
+      } catch (err) {
+        toast.error(err instanceof Error ? err.message : "Error al conectar con Mercado Pago.");
+        setPayingSlug(null);
       }
-      if (!res.ok || !json.ok || !json.initPoint) {
-        throw new Error(json.error || "No se pudo iniciar el pago.");
+    },
+    [session?.access_token],
+  );
+
+  // Si alguien navega a /mis-apps?app=X&plan=Y&action=buy, redirigir directo a Mercado Pago sin abrir login
+  useEffect(() => {
+    if (!loadingAuth && search.action === "buy" && search.app && !autoBuyTriggeredRef.current) {
+      const target = catalog.find((a) => a.slug === search.app);
+      const planId = search.plan ?? target?.plans[0]?.id;
+      if (target && planId) {
+        autoBuyTriggeredRef.current = true;
+        void handleCheckout(target.slug, planId);
       }
-      window.location.href = json.initPoint;
-    } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error al conectar con Mercado Pago.");
-      setPayingSlug(null);
     }
-  };
+  }, [loadingAuth, search.action, search.app, search.plan, catalog, handleCheckout]);
 
   const handleActivateTrial = async (appSlug: string) => {
     if (!session?.access_token) {
@@ -472,12 +561,13 @@ function MisAppsPage() {
               </div>
             </div>
 
-            {!session && (
+            {!session && search.payment !== "success" && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#d7fe3b]/25 bg-[#d7fe3b]/5 p-4 text-xs text-white/85">
                 <p>
-                  Explorá todas las apps disponibles sin registrarte. Cuando elijas probar o
-                  contratar una, vas a iniciar sesión{" "}
-                  <b className="text-[#d7fe3b]">con una sola cuenta para todo el ecosistema</b>.
+                  Podés <b className="text-[#38bdf8]">pagar directo con Mercado Pago</b> sin
+                  registrarte antes, o iniciar sesión{" "}
+                  <b className="text-[#d7fe3b]">con una sola cuenta</b> para activar tu prueba
+                  gratis y usar todas las apps.
                 </p>
                 <button
                   type="button"
@@ -488,18 +578,61 @@ function MisAppsPage() {
                 </button>
               </div>
             )}
-            {search.payment === "success" && (
+            {search.payment === "success" && !session && (
+              <div className="space-y-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-5 text-sm text-emerald-100">
+                <div className="flex items-start gap-2.5">
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-400" />
+                  <div className="space-y-1">
+                    <p className="font-bold text-white">
+                      ¡Pago recibido en Mercado Pago! Falta vincular tu acceso a tu cuenta
+                    </p>
+                    <p className="text-xs text-emerald-100/85">
+                      Ingresá con Google o creá tu cuenta en segundos para acreditar los días de tu
+                      suscripción automáticamente.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <button
+                    type="button"
+                    disabled={submittingAuth}
+                    onClick={() => void handleGoogle()}
+                    className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-xs font-extrabold text-[#0b0f0a] shadow hover:bg-white/90 disabled:opacity-50"
+                  >
+                    <GoogleIcon />
+                    <span>Activar con Google</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAuthFor(null, "signup")}
+                    className="neon-lime-btn inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-extrabold !text-[#070d02]"
+                  >
+                    <span>Crear cuenta / Iniciar sesión</span>
+                  </button>
+                </div>
+              </div>
+            )}
+            {search.payment === "success" && session && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-                  <span>¡Pago recibido! En unos segundos se acreditan los días en tu cuenta.</span>
+                  <span>
+                    {claimingPayment
+                      ? "Verificando y acreditando tu pago de Mercado Pago…"
+                      : "¡Pago recibido! En unos segundos se acreditan los días en tu cuenta."}
+                  </span>
                 </div>
                 <button
                   type="button"
-                  onClick={() => void loadAccountData(session)}
-                  className="rounded-lg bg-emerald-400/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-400/30"
+                  disabled={claimingPayment}
+                  onClick={() => {
+                    claimedUserKeyRef.current = null;
+                    void claimPendingGuestPayments(session);
+                    void loadAccountData(session);
+                  }}
+                  className="rounded-lg bg-emerald-400/20 px-3 py-1.5 text-xs font-semibold text-emerald-100 hover:bg-emerald-400/30 disabled:opacity-50"
                 >
-                  Verificar licencia ahora
+                  {claimingPayment ? "Verificando…" : "Verificar licencia ahora"}
                 </button>
               </div>
             )}
@@ -760,6 +893,13 @@ function MisAppsPage() {
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
+          aria-labelledby="portal-auth-dialog-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setAuthModalOpen(false);
+              setAuthReasonApp(null);
+            }
+          }}
         >
           <div className="relative w-full max-w-md space-y-5 rounded-2xl border border-white/15 bg-[#111710] p-6 shadow-2xl sm:p-7">
             <button
@@ -773,13 +913,27 @@ function MisAppsPage() {
               Cerrar
             </button>
             <div className="space-y-1.5 pr-12">
-              <h2 className="text-xl font-bold text-white">
-                {authReasonApp ? `Probá ${authReasonApp} con tu cuenta` : "Ingresá a tu cuenta"}
+              <h2 id="portal-auth-dialog-title" className="text-xl font-bold text-white">
+                {search.payment === "success"
+                  ? "Vinculá tu pago a tu cuenta"
+                  : authReasonApp
+                    ? `Probá ${authReasonApp} gratis con tu cuenta`
+                    : "Ingresá a tu cuenta"}
               </h2>
               <p className="text-xs leading-relaxed text-white/70">
-                <b className="text-[#d7fe3b]">Una sola cuenta para todo:</b> iniciando sesión podés
-                probar y usar todas las apps disponibles de Impulsa Tu Negocio sin volver a
-                registrarte.
+                {search.payment === "success" ? (
+                  <>
+                    Apenas ingreses o crees tu cuenta,{" "}
+                    <b className="text-[#d7fe3b]">tu suscripción pagada en Mercado Pago</b> se
+                    activa automáticamente.
+                  </>
+                ) : (
+                  <>
+                    <b className="text-[#d7fe3b]">Una sola cuenta para todo:</b> iniciando sesión
+                    podés activar tu prueba gratis y usar todas las apps disponibles de Impulsa Tu
+                    Negocio.
+                  </>
+                )}
               </p>
             </div>
 
