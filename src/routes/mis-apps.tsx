@@ -23,6 +23,7 @@ import {
   AppPreviewGallery,
 } from "@/components/AppPreviewGallery";
 import { MercadoPagoBadge, MercadoPagoButton } from "@/components/MercadoPagoButton";
+import { NewsletterOptInBanner } from "@/components/NewsletterOptInBanner";
 import { APPS_CATALOG, fetchAppsCatalog, formatArs, type AppProduct } from "@/lib/apps-catalog";
 import {
   clearStoredMpClaimId,
@@ -583,6 +584,13 @@ function MisAppsPage() {
                   Ya tengo cuenta
                 </button>
               </div>
+            )}
+            {session && (
+              <NewsletterOptInBanner
+                accessToken={session.access_token}
+                userId={session.user.id}
+                appSlug={search.app}
+              />
             )}
             {search.payment === "success" && !session && (
               <div className="space-y-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-5 text-sm text-emerald-100">

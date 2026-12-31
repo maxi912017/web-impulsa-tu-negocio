@@ -7,9 +7,11 @@ import {
   ArrowLeft,
   CheckCircle2,
   Loader2,
+  Mail,
   Plus,
   RefreshCw,
   Save,
+  Send,
   ShieldAlert,
   Trash2,
 } from "lucide-react";
@@ -73,6 +75,10 @@ function AdminPage() {
   const [savingSlug, setSavingSlug] = useState<string | null>(null);
   const [webhookStatus, setWebhookStatus] = useState<string | null>(null);
   const [checkingWebhook, setCheckingWebhook] = useState(false);
+  const [mailAudience, setMailAudience] = useState<"updates" | "promos" | "both">("updates");
+  const [mailSubject, setMailSubject] = useState("");
+  const [mailBullets, setMailBullets] = useState("");
+  const [sendingMail, setSendingMail] = useState(false);
 
   const loadAdminData = useCallback(async (activeSession: Session | null) => {
     const sb = getPortalSupabase();
@@ -615,6 +621,104 @@ function AdminPage() {
                 </div>
               </section>
             ))}
+
+            <section className="rounded-2xl border border-white/10 bg-[#111710] p-5">
+              <div className="space-y-3">
+                <div>
+                  <h3 className="flex items-center gap-2 text-base font-bold text-white">
+                    <Mail size={16} className="text-[#d7fe3b]" /> Enviar aviso de actualización o
+                    descuento por correo
+                  </h3>
+                  <p className="mt-1 text-xs text-white/65">
+                    Envía un correo automático únicamente a los usuarios que aceptaron recibir
+                    novedades o promociones.
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="space-y-1 text-xs text-white/75">
+                    <span>Audiencia</span>
+                    <select
+                      value={mailAudience}
+                      onChange={(e) =>
+                        setMailAudience(e.target.value as "updates" | "promos" | "both")
+                      }
+                      className="h-9 w-full rounded-lg border border-white/15 bg-black/40 px-2.5 text-white outline-none focus:border-[#d7fe3b]"
+                    >
+                      <option value="updates">Avisos de nuevas versiones</option>
+                      <option value="promos">Promociones y descuentos</option>
+                      <option value="both">Todos los suscriptos</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1 text-xs text-white/75 sm:col-span-2">
+                    <span>Asunto del correo</span>
+                    <input
+                      value={mailSubject}
+                      onChange={(e) => setMailSubject(e.target.value)}
+                      placeholder="Ej. Nueva versión ObraPro: módulo Presupuestos + Cómputo automático"
+                      className="h-9 w-full rounded-lg border border-white/15 bg-black/40 px-3 text-white outline-none focus:border-[#d7fe3b]"
+                    />
+                  </label>
+                </div>
+                <label className="block space-y-1 text-xs text-white/75">
+                  <span>Novedades incluidas (una por línea)</span>
+                  <textarea
+                    rows={3}
+                    value={mailBullets}
+                    onChange={(e) => setMailBullets(e.target.value)}
+                    placeholder={"• Nuevo módulo independiente de Presupuestos\n• Cómputo automático de materiales\n• Tutoriales paso a paso en todos los módulos"}
+                    className="w-full rounded-lg border border-white/15 bg-black/40 p-2.5 text-white outline-none focus:border-[#d7fe3b]"
+                  />
+                </label>
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    disabled={sendingMail || !mailSubject.trim() || !mailBullets.trim()}
+                    onClick={async () => {
+                      if (!session?.access_token) return;
+                      const highlights = mailBullets
+                        .split(/\r?\n/)
+                        .map((l) => l.replace(/^[•\-*]\s*/, "").trim())
+                        .filter(Boolean);
+                      if (highlights.length === 0) return;
+                      setSendingMail(true);
+                      try {
+                        const res = await fetch("/api/admin/broadcast-update", {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                            Authorization: `Bearer ${session.access_token}`,
+                          },
+                          body: JSON.stringify({
+                            audience: mailAudience,
+                            subject: mailSubject.trim(),
+                            highlights,
+                          }),
+                        });
+                        const json = (await res.json()) as {
+                          ok?: boolean;
+                          sentCount?: number;
+                          error?: string;
+                        };
+                        if (!res.ok || !json.ok) {
+                          throw new Error(json.error || "No se pudo enviar.");
+                        }
+                        toast.success(`Correo enviado a ${json.sentCount ?? 0} suscriptores.`);
+                        setMailSubject("");
+                        setMailBullets("");
+                      } catch (err) {
+                        toast.error(err instanceof Error ? err.message : "Error enviando correos.");
+                      } finally {
+                        setSendingMail(false);
+                      }
+                    }}
+                    className="neon-lime-btn inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold !text-[#070d02] disabled:opacity-50"
+                  >
+                    {sendingMail ? <Loader2 size={14} className="animate-spin" /> : <Send size={14} />}
+                    <span>Enviar por mail</span>
+                  </button>
+                </div>
+              </div>
+            </section>
 
             <section className="rounded-2xl border border-white/10 bg-[#111710] p-5">
               <h3 className="mb-3 text-base font-bold text-white">

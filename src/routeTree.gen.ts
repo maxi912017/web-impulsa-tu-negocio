@@ -16,9 +16,11 @@ import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as ApiSendEmailRouteImport } from './routes/api/send-email'
 import { Route as AppsSlugRouteImport } from './routes/apps.$slug'
+import { Route as ApiAdminBroadcastUpdateRouteImport } from './routes/api/admin/broadcast-update'
 import { Route as ApiMpCheckoutRouteImport } from './routes/api/mp/checkout'
 import { Route as ApiMpClaimRouteImport } from './routes/api/mp/claim'
 import { Route as ApiMpWebhookRouteImport } from './routes/api/mp/webhook'
+import { Route as ApiNewsletterSubscribeRouteImport } from './routes/api/newsletter/subscribe'
 import { Route as ApiNotifyLoginRouteImport } from './routes/api/notify/login'
 import { Route as ApiTrialActivateRouteImport } from './routes/api/trial/activate'
 
@@ -57,6 +59,11 @@ const AppsSlugRoute = AppsSlugRouteImport.update({
   path: '/apps/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminBroadcastUpdateRoute = ApiAdminBroadcastUpdateRouteImport.update({
+  id: '/api/admin/broadcast-update',
+  path: '/api/admin/broadcast-update',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiMpCheckoutRoute = ApiMpCheckoutRouteImport.update({
   id: '/api/mp/checkout',
   path: '/api/mp/checkout',
@@ -70,6 +77,11 @@ const ApiMpClaimRoute = ApiMpClaimRouteImport.update({
 const ApiMpWebhookRoute = ApiMpWebhookRouteImport.update({
   id: '/api/mp/webhook',
   path: '/api/mp/webhook',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiNewsletterSubscribeRoute = ApiNewsletterSubscribeRouteImport.update({
+  id: '/api/newsletter/subscribe',
+  path: '/api/newsletter/subscribe',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiNotifyLoginRoute = ApiNotifyLoginRouteImport.update({
@@ -91,9 +103,11 @@ export interface FileRoutesByFullPath {
   '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
   '/apps/$slug': typeof AppsSlugRoute
+  '/api/admin/broadcast-update': typeof ApiAdminBroadcastUpdateRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/claim': typeof ApiMpClaimRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
+  '/api/newsletter/subscribe': typeof ApiNewsletterSubscribeRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
   '/api/trial/activate': typeof ApiTrialActivateRoute
 }
@@ -105,9 +119,11 @@ export interface FileRoutesByTo {
   '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
   '/apps/$slug': typeof AppsSlugRoute
+  '/api/admin/broadcast-update': typeof ApiAdminBroadcastUpdateRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/claim': typeof ApiMpClaimRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
+  '/api/newsletter/subscribe': typeof ApiNewsletterSubscribeRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
   '/api/trial/activate': typeof ApiTrialActivateRoute
 }
@@ -120,9 +136,11 @@ export interface FileRoutesById {
   '/terminos': typeof TerminosRoute
   '/api/send-email': typeof ApiSendEmailRoute
   '/apps/$slug': typeof AppsSlugRoute
+  '/api/admin/broadcast-update': typeof ApiAdminBroadcastUpdateRoute
   '/api/mp/checkout': typeof ApiMpCheckoutRoute
   '/api/mp/claim': typeof ApiMpClaimRoute
   '/api/mp/webhook': typeof ApiMpWebhookRoute
+  '/api/newsletter/subscribe': typeof ApiNewsletterSubscribeRoute
   '/api/notify/login': typeof ApiNotifyLoginRoute
   '/api/trial/activate': typeof ApiTrialActivateRoute
 }
@@ -136,9 +154,11 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/api/send-email'
     | '/apps/$slug'
+    | '/api/admin/broadcast-update'
     | '/api/mp/checkout'
     | '/api/mp/claim'
     | '/api/mp/webhook'
+    | '/api/newsletter/subscribe'
     | '/api/notify/login'
     | '/api/trial/activate'
   fileRoutesByTo: FileRoutesByTo
@@ -150,9 +170,11 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/api/send-email'
     | '/apps/$slug'
+    | '/api/admin/broadcast-update'
     | '/api/mp/checkout'
     | '/api/mp/claim'
     | '/api/mp/webhook'
+    | '/api/newsletter/subscribe'
     | '/api/notify/login'
     | '/api/trial/activate'
   id:
@@ -164,9 +186,11 @@ export interface FileRouteTypes {
     | '/terminos'
     | '/api/send-email'
     | '/apps/$slug'
+    | '/api/admin/broadcast-update'
     | '/api/mp/checkout'
     | '/api/mp/claim'
     | '/api/mp/webhook'
+    | '/api/newsletter/subscribe'
     | '/api/notify/login'
     | '/api/trial/activate'
   fileRoutesById: FileRoutesById
@@ -179,9 +203,11 @@ export interface RootRouteChildren {
   TerminosRoute: typeof TerminosRoute
   ApiSendEmailRoute: typeof ApiSendEmailRoute
   AppsSlugRoute: typeof AppsSlugRoute
+  ApiAdminBroadcastUpdateRoute: typeof ApiAdminBroadcastUpdateRoute
   ApiMpCheckoutRoute: typeof ApiMpCheckoutRoute
   ApiMpClaimRoute: typeof ApiMpClaimRoute
   ApiMpWebhookRoute: typeof ApiMpWebhookRoute
+  ApiNewsletterSubscribeRoute: typeof ApiNewsletterSubscribeRoute
   ApiNotifyLoginRoute: typeof ApiNotifyLoginRoute
   ApiTrialActivateRoute: typeof ApiTrialActivateRoute
 }
@@ -237,6 +263,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/broadcast-update': {
+      id: '/api/admin/broadcast-update'
+      path: '/api/admin/broadcast-update'
+      fullPath: '/api/admin/broadcast-update'
+      preLoaderRoute: typeof ApiAdminBroadcastUpdateRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/mp/checkout': {
       id: '/api/mp/checkout'
       path: '/api/mp/checkout'
@@ -256,6 +289,13 @@ declare module '@tanstack/react-router' {
       path: '/api/mp/webhook'
       fullPath: '/api/mp/webhook'
       preLoaderRoute: typeof ApiMpWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/newsletter/subscribe': {
+      id: '/api/newsletter/subscribe'
+      path: '/api/newsletter/subscribe'
+      fullPath: '/api/newsletter/subscribe'
+      preLoaderRoute: typeof ApiNewsletterSubscribeRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/notify/login': {
@@ -283,9 +323,11 @@ const rootRouteChildren: RootRouteChildren = {
   TerminosRoute: TerminosRoute,
   ApiSendEmailRoute: ApiSendEmailRoute,
   AppsSlugRoute: AppsSlugRoute,
+  ApiAdminBroadcastUpdateRoute: ApiAdminBroadcastUpdateRoute,
   ApiMpCheckoutRoute: ApiMpCheckoutRoute,
   ApiMpClaimRoute: ApiMpClaimRoute,
   ApiMpWebhookRoute: ApiMpWebhookRoute,
+  ApiNewsletterSubscribeRoute: ApiNewsletterSubscribeRoute,
   ApiNotifyLoginRoute: ApiNotifyLoginRoute,
   ApiTrialActivateRoute: ApiTrialActivateRoute,
 }
