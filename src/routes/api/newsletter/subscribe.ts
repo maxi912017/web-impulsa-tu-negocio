@@ -8,6 +8,7 @@ const ALLOWED_ORIGINS = [
   "https://obras.impulsatunegocio.digital",
   "https://electricistas.impulsatunegocio.digital",
   "https://unifilares.impulsatunegocio.digital",
+  "https://obra-saas.vercel.app",
   "https://arconstructora.vercel.app",
   "https://electro-saas.vercel.app",
 ];
